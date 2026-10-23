@@ -1,0 +1,181 @@
+INSERT INTO "AdresySlownik" ("id", "Miejscowsc", "Ulica", "KodPocztowy") VALUES
+(1, 'Warszawa', 'Marszałkowska 10/12', 00100),
+(2, 'Warszawa', 'Aleje Jerozolimskie 45', 00692),
+(3, 'Kraków', 'Floriańska 12', 31021),
+(4, 'Kraków', 'Grodzka 8', 31006),
+(5, 'Gdańsk', 'Długa 34', 80831),
+(6, 'Gdańsk', 'Grunwaldzka 102', 80244),
+(7, 'Wrocław', 'Rynek 15', 50101),
+(8, 'Wrocław', 'Świdnicka 4', 50068),
+(9, 'Poznań', 'Półwiejska 20', 61888),
+(10, 'Poznań', 'Święty Marcin 55', 61806),
+(11, 'Zakopane', 'Krupówki 1', 34500),
+(12, 'Sopot', 'Bohaterów Monte Cassino 22', 81759),
+(13, 'Katowice', 'Stawowa 5', 40095),
+(14, 'Łódź', 'Piotrkowska 104', 90004),
+(15, 'Szczecin', 'Wojska Polskiego 18', 70470);
+
+ALTER SEQUENCE "AdresySlownik_id_seq" RESTART WITH 16;
+
+
+INSERT INTO "Hotele" ("id", "Adres") VALUES
+(1, 1), -- Hotel Grand Warszawa
+(2, 3), -- Hotel Royal Kraków
+(3, 5), -- Hotel Baltic Gdańsk
+(4, 7), -- Hotel Silesia Wrocław
+(5, 11);-- Hotel Resort Zakopane
+
+ALTER SEQUENCE "Hotele_id_seq" RESTART WITH 6;
+
+
+INSERT INTO "StalePrzeceny" ("id", "Typ", "LiczbaDob", "PoziomZnizki") VALUES
+(1, 'Brak zniżki', 0, 0),
+(2, 'Pobyt Tygodniowy', 7, 10),
+(3, 'Pobyt Dwutygodniowy', 14, 20),
+(4, 'Długoterminowy VIP', 30, 30);
+
+ALTER SEQUENCE "StalePrzeceny_id_seq" RESTART WITH 5;
+
+
+INSERT INTO "PrzecenyOkazjonalne" ("id", "Typ", "LiczbaDob", "PoziomZnizki") VALUES
+(1, 'Brak promocyjnej', 0, 0),
+(2, 'Promocja Weekendowa', 2, 5),
+(3, 'Oferta Wakacyjna', 5, 12),
+(4, 'Promocja Świąteczna', 3, 15),
+(5, 'Oferta Last Minute', 1, 25);
+
+ALTER SEQUENCE "PrzecenyOkazjonalne_id_seq" RESTART WITH 6;
+
+
+INSERT INTO "TypyPokoi" ("id", "Typ", "StalaPrzecena", "PrzecenaOkazjonalna") VALUES
+(1, 'Standard Single (1-osobowy)', 1, 1),
+(2, 'Standard Double (2-osobowy)', 2, 2),
+(3, 'Deluxe King', 2, 3),
+(4, 'Apartament Rodzinny', 3, 3),
+(5, 'Apartament Prezydencki', 4, 4);
+
+ALTER SEQUENCE "TypyPokoi_id_seq" RESTART WITH 6;
+
+
+INSERT INTO "Pokoje" ("id", "Typ", "Hotel", "CenaZaNoc") VALUES
+-- Hotel 1 (Warszawa)
+(1, 1, 1, 220.00),
+(2, 1, 1, 220.00),
+(3, 2, 1, 350.00),
+(4, 3, 1, 500.00),
+(5, 5, 1, 1200.00),
+-- Hotel 2 (Kraków)
+(6, 1, 2, 190.00),
+(7, 2, 2, 310.00),
+(8, 2, 2, 310.00),
+(9, 4, 2, 650.00),
+-- Hotel 3 (Gdańsk)
+(10, 1, 3, 200.00),
+(11, 2, 3, 330.00),
+(12, 3, 3, 480.00),
+-- Hotel 4 (Wrocław)
+(13, 1, 4, 180.00),
+(14, 2, 4, 290.00),
+(15, 4, 4, 580.00),
+-- Hotel 5 (Zakopane)
+(16, 2, 5, 400.00),
+(17, 3, 5, 600.00),
+(18, 4, 5, 850.00);
+
+ALTER SEQUENCE "Pokoje_id_seq" RESTART WITH 19;
+
+
+INSERT INTO "UlgiZwWieku" ("Wiek", "PoziomUlgi") VALUES
+(18, 0),   -- Dorosły podstawowy
+(26, 10),  -- Zniżka studencka
+(60, 15),  -- Senior 60+
+(70, 25);  -- Senior 70+
+
+
+INSERT INTO "Permisje" ("id", "Klient", "Pracownik", "ObslugaTechniczna", "Administacja") VALUES
+-- Permisje dla kont klienckich (1-10)
+(1, 1, 0, 0, 0),
+(2, 1, 0, 0, 0),
+(3, 1, 0, 0, 0),
+(4, 1, 0, 0, 0),
+(5, 1, 0, 0, 0),
+(6, 1, 0, 0, 0),
+(7, 1, 0, 0, 0),
+(8, 1, 0, 0, 0),
+(9, 1, 0, 0, 0),
+(10, 1, 0, 0, 0),
+-- Permisje dla pracowników (11-15)
+(11, 0, 1, 0, 1), -- Admin
+(12, 0, 1, 0, 0), -- Recepcja
+(13, 0, 1, 1, 0), -- Serwis / Tech
+(14, 0, 1, 0, 1), -- Manager / Admin
+(15, 0, 1, 0, 0); -- Recepcja
+
+ALTER SEQUENCE "Permisje_id_seq" RESTART WITH 16;
+
+
+INSERT INTO "Konto" ("id", "Login", "PassHash", "Email", "Permisje") VALUES
+-- Klienci (id 1-10)
+(1, 'j.kowalski', 10001, 'jan.kowalski@email.com', 1),
+(2, 'a.nowak', 10002, 'anna.nowak@email.com', 2),
+(3, 'p.wisniewski', 10003, 'piotr.wisniewski@email.com', 3),
+(4, 'm.wojcik', 10004, 'magda.wojcik@email.com', 4),
+(5, 't.kaminski', 10005, 'tomasz.kaminski@email.com', 5),
+(6, 'k.lewandowska', 10006, 'karolina.l@email.com', 6),
+(7, 'm.zielinski', 10007, 'm.zielinski@email.com', 7),
+(8, 'e.szymanska', 10008, 'ewa.szymanska@email.com', 8),
+(9, 'g.wozniak', 10009, 'grzegorz.w@email.com', 9),
+(10, 'a.kozlowska', 10010, 'agnieszka.k@email.com', 10),
+-- Pracownicy (id 11-15)
+(11, 'admin_warszawa', 99001, 'admin.warszawa@hotel.com', 11),
+(12, 'recepcja_krakow', 99002, 'recepcja.krakow@hotel.com', 12),
+(13, 'tech_gdansk', 99003, 'serwis.gdansk@hotel.com', 13),
+(14, 'manager_wroclaw', 99004, 'manager.wroclaw@hotel.com', 14),
+(15, 'recepcja_zakopane', 99005, 'recepcja.zakopane@hotel.com', 15);
+
+ALTER SEQUENCE "Konto_id_seq" RESTART WITH 16;
+
+
+INSERT INTO "Klient" ("id", "Imie", "Nazwisko", "Wiek", "Adres", "PESEL", "IdKonta") VALUES
+(1, 'Jan', 'Kowalski', 26, 2, '98010112345', 1),
+(2, 'Anna', 'Nowak', 18, 4, '05221054321', 2),
+(3, 'Piotr', 'Wiśniewski', 60, 6, '64031598765', 3),
+(4, 'Magdalena', 'Wójcik', 26, 8, '97072011223', 4),
+(5, 'Tomasz', 'Kamiński', 70, 9, '54090944556', 5),
+(6, 'Karolina', 'Lewandowska', 18, 10, '04210233445', 6),
+(7, 'Michał', 'Zieliński', 26, 12, '96113066778', 7),
+(8, 'Ewa', 'Szymańska', 60, 13, '62040588990', 8),
+(9, 'Grzegorz', 'Woźniak', 18, 14, '03281211234', 9),
+(10, 'Agnieszka', 'Kozłowska', 26, 15, '95021855667', 10);
+
+ALTER SEQUENCE "Klient_id_seq" RESTART WITH 11;
+
+
+INSERT INTO "Pracownik" ("id", "Stanowisko", "Imie", "Nazwisko", "Wiek", "DataUrodzenia", "Adres", "PESEL", "StawkaGodzinowa", "StawkaNadgodziny", "Premia", "IdKonta" ) VALUES
+(1, 1, 'Marek', 'Dąbrowski', 42, '1982-03-15', 1, '82031511111', 55.00, 80.00, 1200, 11),
+(2, 2, 'Katarzyna', 'Jankowska', 29, '1995-07-22', 3, '95072222222', 32.50, 48.00, 400, 12),
+(3, 3, 'Andrzej', 'Wojciechowski', 50, '1974-11-05', 5, '74110533333', 40.00, 60.00, 600, 13),
+(4, 1, 'Paulina', 'Mazur', 38, '1986-01-30', 7, '86013044444', 52.00, 75.00, 1000, 14),
+(5, 2, 'Tomasz', 'Krawczyk', 25, '1999-09-12', 11, '99091255555', 30.00, 45.00, 300, 15);
+
+ALTER SEQUENCE "Pracownik_id_seq" RESTART WITH 6;
+
+
+INSERT INTO "Rezerwacja" ("id", "Start", "Fini", "Opla") VALUES
+(1, '2026-05-01', '2026-05-05', TRUE),
+(2, '2026-06-10', '2026-06-17', TRUE),
+(3, '2026-07-01', '2026-07-15', FALSE),
+(4, '2026-05-20', '2026-05-22', TRUE),
+(5, '2026-08-01', '2026-08-10', FALSE),
+(6, '2026-06-01', '2026-06-04', TRUE),
+(7, '2026-09-12', '2026-09-18', FALSE),
+(8, '2026-05-15', '2026-05-18', TRUE),
+(9, '2026-10-01', '2026-10-07', FALSE),
+(10, '2026-06-20', '2026-06-25', TRUE),
+(11, '2026-07-10', '2026-07-20', TRUE),
+(12, '2026-11-01', '2026-11-03', FALSE),
+(13, '2026-05-08', '2026-05-11', TRUE),
+(14, '2026-12-22', '2026-12-28', FALSE),
+(15, '2026-08-15', '2026-08-22', TRUE);
+
+ALTER SEQUENCE "Rezerwacja_id_seq" RESTART WITH 16;
