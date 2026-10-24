@@ -116,8 +116,7 @@ pub mod adresses {
     pub async fn create_table(pool: &PgPool, table: CreateAdress) -> Result<Adress, sqlx::Error> {
         sqlx::query_as::<_, Adress>(
             r#"
-            INSERT INTO "AdresySlownik"
-                ("Miejscowsc", "Ulica", "KodPocztowy")
+            INSERT INTO "AdresySlownik" ("Miejscowsc", "Ulica", "KodPocztowy")
             VALUES ($1, $2, $3)
             RETURNING id, "Miejscowsc", "Ulica", "KodPocztowy"
             "#,
@@ -337,8 +336,7 @@ pub mod discounts {
         ) -> Result<StalePrzeceny, sqlx::Error> {
             sqlx::query_as::<_, StalePrzeceny>(
                 r#"
-                INSERT INTO "StalePrzeceny"
-                    ("Typ", "LiczbaDob", "PoziomZnizki")
+                INSERT INTO "StalePrzeceny" ("Typ", "LiczbaDob", "PoziomZnizki")
                 VALUES ($1, $2, $3)
                 RETURNING id, "Typ", "LiczbaDob", "PoziomZnizki"
                 "#,
@@ -575,8 +573,7 @@ pub mod rooms {
         ) -> Result<TypyPokoi, sqlx::Error> {
             sqlx::query_as::<_, TypyPokoi>(
                 r#"
-                INSERT INTO "TypyPokoi"
-                    ("Typ", "StalaPrzecena", "PrzecenaOkazjonalna")
+                INSERT INTO "TypyPokoi" ("Typ", "StalaPrzecena", "PrzecenaOkazjonalna")
                 VALUES ($1, $2, $3)
                 RETURNING id, "Typ", "StalaPrzecena", "PrzecenaOkazjonalna"
                 "#,
@@ -640,10 +637,10 @@ pub mod rooms {
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Pokoj, sqlx::Error> {
         sqlx::query_as::<_, Pokoj>(
             r#"
-                SELECT id, "Typ", "Hotel", "CenaZaNoc"
-                FROM "Pokoje"
-                WHERE id = $1
-                "#,
+            SELECT id, "Typ", "Hotel", "CenaZaNoc"
+            FROM "Pokoje"
+            WHERE id = $1
+            "#,
         )
         .bind(id)
         .fetch_one(pool)
@@ -664,10 +661,10 @@ pub mod rooms {
     pub async fn load_all(pool: &PgPool) -> Result<Vec<Pokoj>, sqlx::Error> {
         sqlx::query_as::<_, Pokoj>(
             r#"
-                SELECT id, "Typ", "Hotel", "CenaZaNoc"
-                FROM "Pokoje"
-                ORDER BY id
-                "#,
+            SELECT id, "Typ", "Hotel", "CenaZaNoc"
+            FROM "Pokoje"
+            ORDER BY id
+            "#,
         )
         .fetch_all(pool)
         .await
@@ -683,10 +680,10 @@ pub mod rooms {
     pub async fn create_table(pool: &PgPool, table: CreatePokoj) -> Result<Pokoj, sqlx::Error> {
         sqlx::query_as::<_, Pokoj>(
             r#"
-                INSERT INTO "Pokoje" ("Typ", "Hotel", "CenaZaNoc")
-                VALUES ($1, $2, $3)
-                RETURNING id, "Typ", "Hotel", "CenaZaNoc"
-                "#,
+            INSERT INTO "Pokoje" ("Typ", "Hotel", "CenaZaNoc")
+            VALUES ($1, $2, $3)
+            RETURNING id, "Typ", "Hotel", "CenaZaNoc"
+            "#,
         )
         .bind(table.Typ)
         .bind(table.Hotel)
@@ -728,7 +725,7 @@ pub mod age_discounts {
     }
 
     pub async fn delete_table(pool: &PgPool, id: i32) -> Result<UlgiZwWieku, sqlx::Error> {
-        sqlx::query_as(r#"DELETE FROM "UlgiZwWieku" WHERE id = $1 RETURNING *"#)
+        sqlx::query_as(r#"DELETE FROM "UlgiZwWieku" WHERE Wiek = $1 RETURNING *"#)
             .bind(id)
             .fetch_one(pool)
             .await
@@ -833,7 +830,24 @@ pub mod permissions {
     pub fn router() -> Router<AppState> {
         Router::new()
             .route("/", get(get_all).post(create))
-            .route("/{id}", get(get_one))
+            .route("/{id}", get(get_one).delete(delete))
+    }
+
+    pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Permisje, sqlx::Error> {
+        sqlx::query_as(r#"DELETE FROM "Permisje" WHERE id = $1 RETURNING *"#)
+            .bind(id)
+            .fetch_one(pool)
+            .await
+    }
+
+    async fn delete(
+        State(state): State<AppState>,
+        Path(id): Path<i32>,
+    ) -> Result<Json<Permisje>, StatusCode> {
+        let data = delete_table(&state.pool, id)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+        Ok(Json(data))
     }
 
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Permisje, sqlx::Error> {
@@ -931,7 +945,24 @@ pub mod accounts {
     pub fn router() -> Router<AppState> {
         Router::new()
             .route("/", get(get_all).post(create))
-            .route("/{id}", get(get_one))
+            .route("/{id}", get(get_one).delete(delete))
+    }
+
+    pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Konto, sqlx::Error> {
+        sqlx::query_as(r#"DELETE FROM "Konto" WHERE id = $1 RETURNING *"#)
+            .bind(id)
+            .fetch_one(pool)
+            .await
+    }
+
+    async fn delete(
+        State(state): State<AppState>,
+        Path(id): Path<i32>,
+    ) -> Result<Json<Konto>, StatusCode> {
+        let data = delete_table(&state.pool, id)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+        Ok(Json(data))
     }
 
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Konto, sqlx::Error> {
@@ -1032,7 +1063,24 @@ pub mod clients {
     pub fn router() -> Router<AppState> {
         Router::new()
             .route("/", get(get_all).post(create))
-            .route("/{id}", get(get_one))
+            .route("/{id}", get(get_one).delete(delete))
+    }
+
+    pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Klient, sqlx::Error> {
+        sqlx::query_as(r#"DELETE FROM "Klient" WHERE id = $1 RETURNING *"#)
+            .bind(id)
+            .fetch_one(pool)
+            .await
+    }
+
+    async fn delete(
+        State(state): State<AppState>,
+        Path(id): Path<i32>,
+    ) -> Result<Json<Klient>, StatusCode> {
+        let data = delete_table(&state.pool, id)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+        Ok(Json(data))
     }
 
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Klient, sqlx::Error> {
@@ -1143,7 +1191,24 @@ pub mod employees {
     pub fn router() -> Router<AppState> {
         Router::new()
             .route("/", get(get_all).post(create))
-            .route("/{id}", get(get_one))
+            .route("/{id}", get(get_one).delete(delete))
+    }
+
+    pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Pracownik, sqlx::Error> {
+        sqlx::query_as(r#"DELETE FROM "Pracownik" WHERE id = $1 RETURNING *"#)
+            .bind(id)
+            .fetch_one(pool)
+            .await
+    }
+
+    async fn delete(
+        State(state): State<AppState>,
+        Path(id): Path<i32>,
+    ) -> Result<Json<Pracownik>, StatusCode> {
+        let data = delete_table(&state.pool, id)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+        Ok(Json(data))
     }
 
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Pracownik, sqlx::Error> {
