@@ -18,7 +18,7 @@ fn main() {
                     .action(ArgAction::SetTrue),
             ),
         )
-        .subcommand(Command::new("wipe").about("delete all tables from the database"))
+        .subcommand(Command::new("drop").about("delete all tables from the database"))
         .subcommand(Command::new("dump").about("dump all tables from the database"));
 
     let matches = Command::new("")
@@ -54,11 +54,11 @@ fn main() {
 
         if let Some(matches) = matches.subcommand_matches("db") {
             if let Err(_) = tokio::time::timeout(Duration::from_secs(5), async {
-                if let Some(_) = matches.subcommand_matches("wipe") {
-                    db::wipe(&pool).await.unwrap();
+                if let Some(_) = matches.subcommand_matches("drop") {
+                    db::drop(&pool).await.unwrap();
                 } else if let Some(matches) = matches.subcommand_matches("init") {
                     log::info!("init db");
-                    db::wipe(&pool).await.unwrap();
+                    db::drop(&pool).await.unwrap();
                     db::define(&pool).await.unwrap();
 
                     if matches.get_flag("seed") {

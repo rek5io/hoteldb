@@ -1,6 +1,6 @@
 use sqlx::postgres::PgPool;
 
-pub async fn wipe(pool: &PgPool) -> Result<(), sqlx::Error> {
+pub async fn drop(pool: &PgPool) -> Result<(), sqlx::Error> {
     sqlx::raw_sql(
         r#"
         DROP SCHEMA public CASCADE;

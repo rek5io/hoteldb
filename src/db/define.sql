@@ -126,3 +126,24 @@ CREATE TABLE "Rezerwacja" (
         REFERENCES "Pokoje" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION
 );
+
+CREATE OR REPLACE FUNCTION sprawdz_pesel()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM "Klient" WHERE "PESEL" = NEW."PESEL") THEN
+        RAISE EXCEPTION 'A person with PESEL % already exists!', NEW."PESEL";
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM "Pracownik" WHERE "PESEL" = NEW."PESEL") THEN
+        RAISE EXCEPTION 'A person with PESEL % already exists!', NEW."PESEL";
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_sprawdz_pesel_klient BEFORE INSERT ON "Klient"
+FOR EACH ROW EXECUTE FUNCTION sprawdz_pesel();
+
+CREATE TRIGGER trigger_sprawdz_pesel_pracownik BEFORE INSERT ON "Pracownik"
+FOR EACH ROW EXECUTE FUNCTION sprawdz_pesel();
