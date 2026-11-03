@@ -1,11 +1,7 @@
 use std::sync::Arc;
 
 use axum::{
-    Json,
-    extract::{Request, State},
-    http::StatusCode,
-    middleware::Next,
-    response::{IntoResponse, Response},
+    Json, extract::{Request, State}, http::StatusCode, middleware::Next, response::{Html, IntoResponse, Response},
 };
 
 pub mod api;
@@ -38,6 +34,11 @@ pub fn require_auth(auth: AuthLevel, request: &Request) -> Result<(), Response> 
 
 pub async fn unknown() -> Response {
     StatusCode::NOT_FOUND.into_response()
+}
+
+
+pub async fn home_page() -> Response {
+    Html(include_str!("index.html")).into_response()
 }
 
 pub async fn test(_request: Request) -> Response {

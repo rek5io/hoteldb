@@ -44,7 +44,7 @@ fn main() {
         .build()
         .unwrap();
 
-    let database_url = "postgres://reksio:admin@localhost:5432/rk";
+    let database_url = "postgres://postgres:admin@localhost:5432/hoteldb";
 
     rt.block_on(async move {
         let pool = sqlx::postgres::PgPoolOptions::new()
@@ -89,6 +89,7 @@ fn main() {
 
             let router = Router::new()
                 .nest("/api", Router::new().nest("/v1", api_v1))
+                .route("/", get(home_page))
                 .layer(middleware::from_fn_with_state(
                     state.clone(),
                     auth_supplier_layer,
