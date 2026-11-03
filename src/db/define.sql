@@ -69,7 +69,7 @@ CREATE TABLE "Permisje" (
 CREATE TABLE "Konto" (
     "id" SERIAL PRIMARY KEY,
     "Login" VARCHAR(255) UNIQUE,
-    "PassHash" INTEGER,
+    "PassHash" VARCHAR(255),
     "Email" VARCHAR(255) UNIQUE,
     "Permisje" INTEGER,
     CONSTRAINT "fk_Konto_Permisje_Permisje" FOREIGN KEY ("Permisje")

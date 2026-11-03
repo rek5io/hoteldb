@@ -116,22 +116,22 @@ ALTER SEQUENCE "Permisje_id_seq" RESTART WITH 16;
 
 INSERT INTO "Konto" ("id", "Login", "PassHash", "Email", "Permisje") VALUES
 -- Klienci (id 1-10)
-(1, 'j.kowalski', 10001, 'jan.kowalski@email.com', 1),
-(2, 'a.nowak', 10002, 'anna.nowak@email.com', 2),
-(3, 'p.wisniewski', 10003, 'piotr.wisniewski@email.com', 3),
-(4, 'm.wojcik', 10004, 'magda.wojcik@email.com', 4),
-(5, 't.kaminski', 10005, 'tomasz.kaminski@email.com', 5),
-(6, 'k.lewandowska', 10006, 'karolina.l@email.com', 6),
-(7, 'm.zielinski', 10007, 'm.zielinski@email.com', 7),
-(8, 'e.szymanska', 10008, 'ewa.szymanska@email.com', 8),
-(9, 'g.wozniak', 10009, 'grzegorz.w@email.com', 9),
-(10, 'a.kozlowska', 10010, 'agnieszka.k@email.com', 10),
+(1, 'j.kowalski', '10001', 'jan.kowalski@email.com', 1),
+(2, 'a.nowak', '10002', 'anna.nowak@email.com', 2),
+(3, 'p.wisniewski', '10003', 'piotr.wisniewski@email.com', 3),
+(4, 'm.wojcik', '10004', 'magda.wojcik@email.com', 4),
+(5, 't.kaminski', '10005', 'tomasz.kaminski@email.com', 5),
+(6, 'k.lewandowska', '10006', 'karolina.l@email.com', 6),
+(7, 'm.zielinski', '10007', 'm.zielinski@email.com', 7),
+(8, 'e.szymanska', '10008', 'ewa.szymanska@email.com', 8),
+(9, 'g.wozniak', '10009', 'grzegorz.w@email.com', 9),
+(10, 'a.kozlowska', '10010', 'agnieszka.k@email.com', 10),
 -- Pracownicy (id 11-15)
-(11, 'admin_warszawa', 99001, 'admin.warszawa@hotel.com', 11),
-(12, 'recepcja_krakow', 99002, 'recepcja.krakow@hotel.com', 12),
-(13, 'tech_gdansk', 99003, 'serwis.gdansk@hotel.com', 13),
-(14, 'manager_wroclaw', 99004, 'manager.wroclaw@hotel.com', 14),
-(15, 'recepcja_zakopane', 99005, 'recepcja.zakopane@hotel.com', 15);
+(11, 'admin_warszawa', '99001', 'admin.warszawa@hotel.com', 11),
+(12, 'recepcja_krakow', '99002', 'recepcja.krakow@hotel.com', 12),
+(13, 'tech_gdansk', '99003', 'serwis.gdansk@hotel.com', 13),
+(14, 'manager_wroclaw', '99004', 'manager.wroclaw@hotel.com', 14),
+(15, 'recepcja_zakopane', '99005', 'recepcja.zakopane@hotel.com', 15);
 
 ALTER SEQUENCE "Konto_id_seq" RESTART WITH 16;
 

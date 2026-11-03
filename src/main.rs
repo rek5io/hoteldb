@@ -2,7 +2,7 @@ use std::{sync::Arc, time::Duration};
 
 use axum::{
     Router, middleware,
-    routing::{any, get},
+    routing::{any, get, post},
 };
 use clap::{Arg, ArgAction, Command};
 use hoteldb::*;
@@ -80,20 +80,30 @@ fn main() {
             let state = AppState {
                 pool: pool,
                 matches: Arc::new(matches),
+                auth: Arc::new(auth::Auth::new()),
             };
+
+            let auth_1 = state.auth.clone();
+            tokio::spawn(async move {
+                loop {
+                    auth_1.drop_expired().await;
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+            });
 
             let api_v1: Router<AppState> = Router::new()
                 .route("/test", get(test))
-                .route("/dump", get(dump))
+                .merge(
+                    Router::new()
+                        .route("/dump", get(dump))
+                        .layer(middleware::from_fn_with_state(state.clone(), admin_layer)),
+                )
+                .route("/auth", post(auth))
                 .merge(api::router());
 
             let router = Router::new()
                 .nest("/api", Router::new().nest("/v1", api_v1))
                 .route("/", get(home_page))
-                .layer(middleware::from_fn_with_state(
-                    state.clone(),
-                    auth_supplier_layer,
-                ))
                 .fallback(any(unknown))
                 .with_state(state);
 

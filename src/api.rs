@@ -929,7 +929,7 @@ pub mod accounts {
     pub struct Konto {
         pub id: i32,
         pub Login: Option<String>,
-        pub PassHash: Option<i32>,
+        pub PassHash: Option<String>,
         pub Email: Option<String>,
         pub Permisje: Option<i32>,
     }
@@ -937,7 +937,7 @@ pub mod accounts {
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreateKonto {
         pub Login: Option<String>,
-        pub PassHash: Option<i32>,
+        pub PassHash: Option<String>,
         pub Email: Option<String>,
         pub Permisje: Option<i32>,
     }
