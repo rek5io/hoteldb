@@ -23,7 +23,7 @@ pub struct Permissions {
 }
 
 impl Auth {
-    const EXPIRE_TIME: Duration = Duration::from_secs(25);
+    const EXPIRE_TIME: Duration = Duration::from_secs(3);
 
     pub fn new() -> Self {
         Self {

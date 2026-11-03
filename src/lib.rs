@@ -3,11 +3,11 @@ use std::sync::Arc;
 use axum::{
     Json,
     extract::{Request, State},
-    http::{HeaderValue, StatusCode, header},
+    http::StatusCode,
     middleware::Next,
     response::{Html, IntoResponse, Response},
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 pub mod api;
 pub mod auth;
@@ -64,6 +64,11 @@ pub struct AuthPayload {
     pub password: String,
 }
 
+#[derive(Debug, Serialize)]
+pub struct AuthToken {
+    token: String,
+}
+
 pub async fn auth(State(state): State<AppState>, Json(payload): Json<AuthPayload>) -> Response {
     let account = sqlx::query_as::<_, api::accounts::Konto>(
         r#"
@@ -106,18 +111,7 @@ pub async fn auth(State(state): State<AppState>, Json(payload): Json<AuthPayload
         .add_user(token.clone(), auth::AccountId(account.id))
         .await;
 
-    let mut response = StatusCode::OK.into_response();
-
-    let cookie = format!(
-        "session={}; HttpOnly; SameSite=Lax; Path=/; Max-Age=3600; Secure",
-        token.0
-    );
-
-    response
-        .headers_mut()
-        .insert(header::SET_COOKIE, HeaderValue::from_str(&cookie).unwrap());
-
-    response
+    (StatusCode::OK, Json(AuthToken { token: token.0 })).into_response()
 }
 
 pub async fn check_permissions(
@@ -160,26 +154,19 @@ pub async fn permission_layer_wrapper(
     next: Next,
     required: auth::Permissions,
 ) -> Response {
-    let cookie_header = match request.headers().get(axum::http::header::COOKIE) {
-        Some(cookie) => cookie,
-        None => return StatusCode::UNAUTHORIZED.into_response(),
+    let Some(value) = request.headers().get(axum::http::header::AUTHORIZATION) else {
+        return StatusCode::UNAUTHORIZED.into_response();
     };
 
-    let cookie_header = match cookie_header.to_str() {
-        Ok(value) => value,
-        Err(_) => return StatusCode::UNAUTHORIZED.into_response(),
+    let Ok(value) = value.to_str() else {
+        return StatusCode::UNAUTHORIZED.into_response();
     };
 
-    let token = cookie_header
-        .split(';')
-        .filter_map(|cookie| cookie.trim().split_once('='))
-        .find(|(name, _)| *name == "session")
-        .map(|(_, value)| auth::Token(value.to_string()));
-
-    let token = match token {
-        Some(token) => token,
-        None => return StatusCode::UNAUTHORIZED.into_response(),
+    let Some(value) = value.strip_prefix("Bearer ").filter(|v| !v.is_empty()) else {
+        return StatusCode::UNAUTHORIZED.into_response();
     };
+
+    let token = auth::Token(value.to_string());
 
     if !check_permissions(&state, token, required).await {
         return StatusCode::FORBIDDEN.into_response();
