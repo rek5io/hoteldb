@@ -43,12 +43,13 @@ impl Auth {
     }
 
     pub async fn add_user(&self, token: Token, id: AccountId) {
-        println!(
-            "dodano user: {} {}, całkowicie: {}",
+        log::debug!(
+            "added token: {} {}, total: {}",
             token.0,
             id.0,
             self.tokens.read().await.len()
         );
+
         let _ = self
             .tokens
             .write()

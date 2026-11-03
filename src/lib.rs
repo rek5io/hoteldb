@@ -20,25 +20,6 @@ pub struct AppState {
     pub auth: Arc<auth::Auth>,
 }
 
-#[repr(u8)]
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum AuthLevel {
-    None = 0,
-    Normal = 1,
-}
-
-pub fn require_auth(auth: AuthLevel, request: &Request) -> Result<(), Response> {
-    let Some(a): Option<&AuthLevel> = request.extensions().get() else {
-        return Err(StatusCode::UNAUTHORIZED.into_response());
-    };
-
-    if *a < auth {
-        return Err(StatusCode::UNAUTHORIZED.into_response());
-    }
-
-    Ok(())
-}
-
 pub async fn unknown() -> Response {
     StatusCode::NOT_FOUND.into_response()
 }
