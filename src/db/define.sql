@@ -2,7 +2,7 @@ CREATE TABLE "AdresySlownik" (
     "id" SERIAL PRIMARY KEY,
     "Miejscowsc" VARCHAR(255) NOT NULL,
     "Ulica" VARCHAR(255) NOT NULL,
-    "KodPocztowy" INTEGER NOT NULL
+    "KodPocztowy" VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE "Hotele" (

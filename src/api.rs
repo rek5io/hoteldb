@@ -37,14 +37,14 @@ pub mod adresses {
         pub id: i32,
         pub Miejscowsc: String,
         pub Ulica: String,
-        pub KodPocztowy: i32,
+        pub KodPocztowy: String,
     }
 
     #[derive(Debug, Deserialize)]
     pub struct CreateAdress {
         pub Miejscowsc: String,
         pub Ulica: String,
-        pub KodPocztowy: i32,
+        pub KodPocztowy: String,
     }
 
     pub fn router() -> Router<AppState> {
