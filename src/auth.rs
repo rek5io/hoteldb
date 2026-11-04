@@ -22,6 +22,15 @@ pub struct Permissions {
     pub admin: i32,
 }
 
+impl Permissions {
+    pub const ADMIN: Permissions = Permissions {
+        client: 0,
+        employee: 1,
+        tech_support: 0,
+        admin: 1,
+    };
+}
+
 impl Auth {
     const EXPIRE_TIME: Duration = Duration::from_secs(3);
 

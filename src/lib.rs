@@ -4,7 +4,7 @@ use axum::{
     Json,
     extract::{Request, State},
     http::StatusCode,
-    middleware::Next,
+    middleware::{self, FromFnLayer, Next},
     response::{Html, IntoResponse, Response},
 };
 use serde::{Deserialize, Serialize};
@@ -68,11 +68,7 @@ pub async fn auth(State(state): State<AppState>, Json(payload): Json<AuthPayload
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
 
-    let Some(password) = account.PassHash else {
-        return StatusCode::UNAUTHORIZED.into_response();
-    };
-
-    if payload.password != password {
+    if payload.password != account.PassHash {
         return StatusCode::UNAUTHORIZED.into_response();
     }
 
@@ -108,25 +104,14 @@ pub async fn check_permissions(
         return false;
     };
 
-    let Some(id) = account.Permisje else {
+    let Ok(permissions) = api::permissions::load_one(&state.pool, account.Permisje).await else {
         return false;
     };
 
-    let Ok(permissions) = api::permissions::load_one(&state.pool, id).await else {
-        return false;
-    };
-
-    let actual = auth::Permissions {
-        client: permissions.Klient.unwrap_or(0),
-        employee: permissions.Pracownik.unwrap_or(0),
-        tech_support: permissions.ObslugaTechniczna.unwrap_or(0),
-        admin: permissions.Administacja.unwrap_or(0),
-    };
-
-    actual.client >= required.client
-        && actual.employee >= required.employee
-        && actual.tech_support >= required.tech_support
-        && actual.admin >= required.admin
+    permissions.Klient >= required.client
+        && permissions.Pracownik >= required.employee
+        && permissions.ObslugaTechniczna >= required.tech_support
+        && permissions.Administacja >= required.admin
 }
 
 pub async fn permission_layer_wrapper(
@@ -176,4 +161,16 @@ pub async fn client_layer(State(state): State<AppState>, request: Request, next:
     };
 
     permission_layer_wrapper(state, request, next, required).await
+}
+
+pub fn auth_layer_builder<U>(
+    state: AppState,
+    required: auth::Permissions,
+) -> FromFnLayer<impl AsyncFn(State<AppState>, Request, Next) -> Response, AppState, U> {
+    middleware::from_fn_with_state(
+        state,
+        async move |state: State<AppState>, request: Request, next: Next| -> Response {
+            permission_layer_wrapper(state.0, request, next, required).await
+        },
+    )
 }

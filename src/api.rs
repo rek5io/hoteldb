@@ -35,16 +35,16 @@ pub mod adresses {
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Adress {
         pub id: i32,
-        pub Miejscowsc: Option<String>,
-        pub Ulica: Option<String>,
-        pub KodPocztowy: Option<i32>,
+        pub Miejscowsc: String,
+        pub Ulica: String,
+        pub KodPocztowy: i32,
     }
 
     #[derive(Debug, Deserialize)]
     pub struct CreateAdress {
-        pub Miejscowsc: Option<String>,
-        pub Ulica: Option<String>,
-        pub KodPocztowy: Option<i32>,
+        pub Miejscowsc: String,
+        pub Ulica: String,
+        pub KodPocztowy: i32,
     }
 
     pub fn router() -> Router<AppState> {
@@ -251,16 +251,16 @@ pub mod discounts {
         #[derive(Debug, Serialize, Deserialize, FromRow)]
         pub struct StalePrzeceny {
             pub id: i32,
-            pub Typ: Option<String>,
-            pub LiczbaDob: Option<i32>,
-            pub PoziomZnizki: Option<i32>,
+            pub Typ: String,
+            pub LiczbaDob: i32,
+            pub PoziomZnizki: i32,
         }
 
         #[derive(Debug, Deserialize)]
         pub struct CreateStalePrzeceny {
-            pub Typ: Option<String>,
-            pub LiczbaDob: Option<i32>,
-            pub PoziomZnizki: Option<i32>,
+            pub Typ: String,
+            pub LiczbaDob: i32,
+            pub PoziomZnizki: i32,
         }
 
         pub fn router() -> Router<AppState> {
@@ -365,16 +365,16 @@ pub mod discounts {
         #[derive(Debug, Serialize, Deserialize, FromRow)]
         pub struct PrzecenyOkazjonalne {
             pub id: i32,
-            pub Typ: Option<String>,
-            pub LiczbaDob: Option<i32>,
-            pub PoziomZnizki: Option<i32>,
+            pub Typ: String,
+            pub LiczbaDob: i32,
+            pub PoziomZnizki: i32,
         }
 
         #[derive(Debug, Deserialize)]
         pub struct CreatePrzecenyOkazjonalne {
-            pub Typ: Option<String>,
-            pub LiczbaDob: Option<i32>,
-            pub PoziomZnizki: Option<i32>,
+            pub Typ: String,
+            pub LiczbaDob: i32,
+            pub PoziomZnizki: i32,
         }
 
         pub fn router() -> Router<AppState> {
@@ -488,16 +488,16 @@ pub mod rooms {
         #[derive(Debug, Serialize, Deserialize, FromRow)]
         pub struct TypyPokoi {
             pub id: i32,
-            pub Typ: Option<String>,
-            pub StalaPrzecena: Option<i32>,
-            pub PrzecenaOkazjonalna: Option<i32>,
+            pub Typ: String,
+            pub StalaPrzecena: i32,
+            pub PrzecenaOkazjonalna: i32,
         }
 
         #[derive(Debug, Deserialize)]
         pub struct CreateTypyPokoi {
-            pub Typ: Option<String>,
-            pub StalaPrzecena: Option<i32>,
-            pub PrzecenaOkazjonalna: Option<i32>,
+            pub Typ: String,
+            pub StalaPrzecena: i32,
+            pub PrzecenaOkazjonalna: i32,
         }
 
         pub fn router() -> Router<AppState> {
@@ -599,16 +599,16 @@ pub mod rooms {
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Pokoj {
         pub id: i32,
-        pub Typ: Option<i32>,
-        pub Hotel: Option<i32>,
-        pub CenaZaNoc: Option<f64>,
+        pub Typ: i32,
+        pub Hotel: i32,
+        pub CenaZaNoc: f64,
     }
 
     #[derive(Debug, Deserialize)]
     pub struct CreatePokoj {
-        pub Typ: Option<i32>,
-        pub Hotel: Option<i32>,
-        pub CenaZaNoc: Option<f64>,
+        pub Typ: i32,
+        pub Hotel: i32,
+        pub CenaZaNoc: f64,
     }
 
     pub fn router() -> Router<AppState> {
@@ -709,13 +709,13 @@ pub mod age_discounts {
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct UlgiZwWieku {
         pub Wiek: i32,
-        pub PoziomUlgi: Option<i32>,
+        pub PoziomUlgi: i32,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreateUlgiZwWieku {
         pub Wiek: i32,
-        pub PoziomUlgi: Option<i32>,
+        pub PoziomUlgi: i32,
     }
 
     pub fn router() -> Router<AppState> {
@@ -813,18 +813,18 @@ pub mod permissions {
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Permisje {
         pub id: i32,
-        pub Klient: Option<i32>,
-        pub Pracownik: Option<i32>,
-        pub ObslugaTechniczna: Option<i32>,
-        pub Administacja: Option<i32>,
+        pub Klient: i32,
+        pub Pracownik: i32,
+        pub ObslugaTechniczna: i32,
+        pub Administacja: i32,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreatePermisje {
-        pub Klient: Option<i32>,
-        pub Pracownik: Option<i32>,
-        pub ObslugaTechniczna: Option<i32>,
-        pub Administacja: Option<i32>,
+        pub Klient: i32,
+        pub Pracownik: i32,
+        pub ObslugaTechniczna: i32,
+        pub Administacja: i32,
     }
 
     pub fn router() -> Router<AppState> {
@@ -928,18 +928,18 @@ pub mod accounts {
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Konto {
         pub id: i32,
-        pub Login: Option<String>,
-        pub PassHash: Option<String>,
-        pub Email: Option<String>,
-        pub Permisje: Option<i32>,
+        pub Login: String,
+        pub PassHash: String,
+        pub Email: String,
+        pub Permisje: i32,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreateKonto {
-        pub Login: Option<String>,
-        pub PassHash: Option<String>,
-        pub Email: Option<String>,
-        pub Permisje: Option<i32>,
+        pub Login: String,
+        pub PassHash: String,
+        pub Email: String,
+        pub Permisje: i32,
     }
 
     pub fn router() -> Router<AppState> {
@@ -1041,23 +1041,23 @@ pub mod clients {
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Klient {
         pub id: i32,
-        pub Imie: Option<String>,
-        pub Nazwisko: Option<String>,
-        pub Wiek: Option<i32>,
-        pub Adres: Option<i32>,
-        pub PESEL: Option<String>,
-        pub IdKonta: Option<i32>,
+        pub Imie: String,
+        pub Nazwisko: String,
+        pub Wiek: i32,
+        pub Adres: i32,
+        pub PESEL: String,
+        pub IdKonta: i32,
     }
 
     #[allow(non_snake_case)]
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreateKlient {
-        pub Imie: Option<String>,
-        pub Nazwisko: Option<String>,
-        pub Wiek: Option<i32>,
-        pub Adres: Option<i32>,
-        pub PESEL: Option<String>,
-        pub IdKonta: Option<i32>,
+        pub Imie: String,
+        pub Nazwisko: String,
+        pub Wiek: i32,
+        pub Adres: i32,
+        pub PESEL: String,
+        pub IdKonta: i32,
     }
 
     pub fn router() -> Router<AppState> {
@@ -1160,32 +1160,32 @@ pub mod employees {
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Pracownik {
         pub id: i32,
-        pub Stanowisko: Option<i32>,
-        pub Imie: Option<String>,
-        pub Nazwisko: Option<String>,
-        pub Wiek: Option<i32>,
-        pub DataUrodzenia: Option<chrono::NaiveDate>,
-        pub Adres: Option<i32>,
-        pub PESEL: Option<String>,
-        pub StawkaGodzinowa: Option<f64>,
-        pub StawkaNadgodziny: Option<f64>,
-        pub Premia: Option<i32>,
-        pub IdKonta: Option<i32>,
+        pub Stanowisko: i32,
+        pub Imie: String,
+        pub Nazwisko: String,
+        pub Wiek: i32,
+        pub DataUrodzenia: chrono::NaiveDate,
+        pub Adres: i32,
+        pub PESEL: String,
+        pub StawkaGodzinowa: f64,
+        pub StawkaNadgodziny: f64,
+        pub Premia: i32,
+        pub IdKonta: i32,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreatePracownik {
-        pub Stanowisko: Option<i32>,
-        pub Imie: Option<String>,
-        pub Nazwisko: Option<String>,
-        pub Wiek: Option<i32>,
-        pub DataUrodzenia: Option<chrono::NaiveDate>,
-        pub Adres: Option<i32>,
-        pub PESEL: Option<String>,
-        pub StawkaGodzinowa: Option<f64>,
-        pub StawkaNadgodziny: Option<f64>,
-        pub Premia: Option<i32>,
-        pub IdKonta: Option<i32>,
+        pub Stanowisko: i32,
+        pub Imie: String,
+        pub Nazwisko: String,
+        pub Wiek: i32,
+        pub DataUrodzenia: chrono::NaiveDate,
+        pub Adres: i32,
+        pub PESEL: String,
+        pub StawkaGodzinowa: f64,
+        pub StawkaNadgodziny: f64,
+        pub Premia: i32,
+        pub IdKonta: i32,
     }
 
     pub fn router() -> Router<AppState> {
@@ -1309,17 +1309,20 @@ pub mod reservations {
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Rezerwacja {
         pub id: i32,
-        pub Start: Option<chrono::NaiveDate>,
-        pub Fini: Option<chrono::NaiveDate>,
-        pub Opla: Option<bool>,
+        pub Pokoj: i32,
+        pub Klient: i32,
+        pub Start: chrono::NaiveDate,
+        pub Fini: chrono::NaiveDate,
+        pub Opla: bool,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreateRezerwacja {
-        pub id: i32,
-        pub Start: Option<chrono::NaiveDate>,
-        pub Fini: Option<chrono::NaiveDate>,
-        pub Opla: Option<bool>,
+        pub Pokoj: i32,
+        pub Klient: i32,
+        pub Start: chrono::NaiveDate,
+        pub Fini: chrono::NaiveDate,
+        pub Opla: bool,
     }
 
     pub fn router() -> Router<AppState> {
@@ -1348,7 +1351,7 @@ pub mod reservations {
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Rezerwacja, sqlx::Error> {
         sqlx::query_as::<_, Rezerwacja>(
             r#"
-            SELECT "id", "Start", "Fini", "Opla"
+            SELECT "id", "Pokoj", "Klient", "Start", "Fini", "Opla"
             FROM "Rezerwacja"
             WHERE "id" = $1
             "#,
@@ -1361,7 +1364,7 @@ pub mod reservations {
     pub async fn load_all(pool: &PgPool) -> Result<Vec<Rezerwacja>, sqlx::Error> {
         sqlx::query_as::<_, Rezerwacja>(
             r#"
-            SELECT "id", "Start", "Fini", "Opla"
+            SELECT "id", "Pokoj", "Klient", "Start", "Fini", "Opla"
             FROM "Rezerwacja"
             ORDER BY "id"
             "#,
@@ -1376,12 +1379,13 @@ pub mod reservations {
     ) -> Result<Rezerwacja, sqlx::Error> {
         sqlx::query_as::<_, Rezerwacja>(
             r#"
-            INSERT INTO "Rezerwacja" ("id", "Start", "Fini", "Opla")
-            VALUES ($1, $2, $3, $4)
-            RETURNING "id", "Start", "Fini", "Opla"
+            INSERT INTO "Rezerwacja" ("Pokoj", "Klient", "Start", "Fini", "Opla")
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING "id", "Pokoj", "Klient", "Start", "Fini", "Opla"
             "#,
         )
-        .bind(table.id)
+        .bind(table.Pokoj)
+        .bind(table.Klient)
         .bind(table.Start)
         .bind(table.Fini)
         .bind(table.Opla)

@@ -1,8 +1,8 @@
 CREATE TABLE "AdresySlownik" (
     "id" SERIAL PRIMARY KEY,
-    "Miejscowsc" VARCHAR(255),
-    "Ulica" VARCHAR(255),
-    "KodPocztowy" INTEGER
+    "Miejscowsc" VARCHAR(255) NOT NULL,
+    "Ulica" VARCHAR(255) NOT NULL,
+    "KodPocztowy" INTEGER NOT NULL
 );
 
 CREATE TABLE "Hotele" (
@@ -15,23 +15,23 @@ CREATE TABLE "Hotele" (
 
 CREATE TABLE "StalePrzeceny" (
     "id" SERIAL PRIMARY KEY,
-    "Typ" VARCHAR(255),
-    "LiczbaDob" INTEGER,
-    "PoziomZnizki" INTEGER
+    "Typ" VARCHAR(255) NOT NULL,
+    "LiczbaDob" INTEGER NOT NULL,
+    "PoziomZnizki" INTEGER NOT NULL
 );
 
 CREATE TABLE "PrzecenyOkazjonalne" (
     "id" SERIAL PRIMARY KEY,
-    "Typ" VARCHAR(255),
-    "LiczbaDob" INTEGER,
-    "PoziomZnizki" INTEGER
+    "Typ" VARCHAR(255) NOT NULL,
+    "LiczbaDob" INTEGER NOT NULL,
+    "PoziomZnizki" INTEGER NOT NULL
 );
 
 CREATE TABLE "TypyPokoi" (
     "id" SERIAL PRIMARY KEY,
-    "Typ" VARCHAR(255),
-    "StalaPrzecena" INTEGER,
-    "PrzecenaOkazjonalna" INTEGER,
+    "Typ" VARCHAR(255) NOT NULL,
+    "StalaPrzecena" INTEGER NOT NULL,
+    "PrzecenaOkazjonalna" INTEGER NOT NULL,
     CONSTRAINT "fk_TypyPokoi_StalaPrzecena_StalePrzeceny" FOREIGN KEY ("StalaPrzecena")
         REFERENCES "StalePrzeceny" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
@@ -42,9 +42,9 @@ CREATE TABLE "TypyPokoi" (
 
 CREATE TABLE "Pokoje" (
     "id" SERIAL PRIMARY KEY,
-    "Typ" INTEGER,
-    "Hotel" INTEGER,
-    "CenaZaNoc" DOUBLE PRECISION,
+    "Typ" INTEGER NOT NULL,
+    "Hotel" INTEGER NOT NULL,
+    "CenaZaNoc" DOUBLE PRECISION NOT NULL,
     CONSTRAINT "fk_Pokoje_id_TypyPokoi" FOREIGN KEY ("Typ")
         REFERENCES "TypyPokoi" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
@@ -55,23 +55,23 @@ CREATE TABLE "Pokoje" (
 
 CREATE TABLE "UlgiZwWieku" (
     "Wiek" INTEGER PRIMARY KEY,
-    "PoziomUlgi" INTEGER
+    "PoziomUlgi" INTEGER NOT NULL
 );
 
 CREATE TABLE "Permisje" (
     "id" SERIAL PRIMARY KEY,
-    "Klient" INTEGER,
-    "Pracownik" INTEGER,
-    "ObslugaTechniczna" INTEGER,
-    "Administacja" INTEGER
+    "Klient" INTEGER NOT NULL,
+    "Pracownik" INTEGER NOT NULL,
+    "ObslugaTechniczna" INTEGER NOT NULL,
+    "Administacja" INTEGER NOT NULL
 );
 
 CREATE TABLE "Konto" (
     "id" SERIAL PRIMARY KEY,
-    "Login" VARCHAR(255) UNIQUE,
-    "PassHash" VARCHAR(255),
-    "Email" VARCHAR(255) UNIQUE,
-    "Permisje" INTEGER,
+    "Login" VARCHAR(255) UNIQUE NOT NULL,
+    "PassHash" VARCHAR(255) NOT NULL,
+    "Email" VARCHAR(255) UNIQUE NOT NULL,
+    "Permisje" INTEGER NOT NULL,
     CONSTRAINT "fk_Konto_Permisje_Permisje" FOREIGN KEY ("Permisje")
         REFERENCES "Permisje" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION
@@ -79,12 +79,12 @@ CREATE TABLE "Konto" (
 
 CREATE TABLE "Klient" (
     "id" SERIAL PRIMARY KEY,
-    "Imie" VARCHAR(255),
-    "Nazwisko" VARCHAR(255),
-    "Wiek" INTEGER,
-    "Adres" INTEGER,
-    "PESEL" VARCHAR(255),
-    "IdKonta" INTEGER UNIQUE,
+    "Imie" VARCHAR(255) NOT NULL,
+    "Nazwisko" VARCHAR(255) NOT NULL,
+    "Wiek" INTEGER NOT NULL,
+    "Adres" INTEGER NOT NULL,
+    "PESEL" VARCHAR(255) NOT NULL,
+    "IdKonta" INTEGER UNIQUE NOT NULL,
     CONSTRAINT "fk_Klient_Adres_Adresy_slownik" FOREIGN KEY ("Adres")
         REFERENCES "AdresySlownik" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
@@ -98,17 +98,17 @@ CREATE TABLE "Klient" (
 
 CREATE TABLE "Pracownik" (
     "id" SERIAL PRIMARY KEY,
-    "Stanowisko" INTEGER,
-    "Imie" VARCHAR(255),
-    "Nazwisko" VARCHAR(255),
-    "Wiek" INTEGER,
-    "DataUrodzenia" DATE,
-    "Adres" INTEGER,
-    "PESEL" VARCHAR(255),
-    "StawkaGodzinowa" DOUBLE PRECISION,
-    "StawkaNadgodziny" DOUBLE PRECISION,
-    "Premia" INTEGER,
-    "IdKonta" INTEGER UNIQUE,
+    "Stanowisko" INTEGER NOT NULL,
+    "Imie" VARCHAR(255) NOT NULL,
+    "Nazwisko" VARCHAR(255) NOT NULL,
+    "Wiek" INTEGER NOT NULL,
+    "DataUrodzenia" DATE NOT NULL,
+    "Adres" INTEGER NOT NULL,
+    "PESEL" VARCHAR(255) NOT NULL,
+    "StawkaGodzinowa" DOUBLE PRECISION NOT NULL,
+    "StawkaNadgodziny" DOUBLE PRECISION NOT NULL,
+    "Premia" INTEGER NOT NULL,
+    "IdKonta" INTEGER UNIQUE NOT NULL,
     CONSTRAINT "fk_Pracownik_Adres_Adresy_slownik" FOREIGN KEY ("Adres")
         REFERENCES "AdresySlownik" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
@@ -119,12 +119,18 @@ CREATE TABLE "Pracownik" (
 
 CREATE TABLE "Rezerwacja" (
     "id" SERIAL PRIMARY KEY,
-    "Start" DATE,
-    "Fini" DATE,
-    "Opla" BOOLEAN,
-    CONSTRAINT "fk_Rezerwacja_id_Pokoje" FOREIGN KEY ("id")
+    "Pokoj" INTEGER NOT NULL,
+    "Klient" INTEGER NOT NULL,
+    "Start" DATE NOT NULL,
+    "Fini" DATE NOT NULL,
+    "Opla" BOOLEAN DEFAULT FALSE,
+    CONSTRAINT "fk_Rezerwacja_Pokoj_Pokoje" FOREIGN KEY ("Pokoj")
         REFERENCES "Pokoje" ("id")
-        ON UPDATE NO ACTION ON DELETE NO ACTION
+        ON UPDATE NO ACTION ON DELETE NO ACTION,
+    CONSTRAINT "fk_Rezerwacja_Klient_Klient" FOREIGN KEY ("Klient")
+        REFERENCES "Klient" ("id")
+        ON UPDATE NO ACTION ON DELETE NO ACTION,
+    CONSTRAINT "chk_Rezerwacja_Daty" CHECK ("Fini" >= "Start")
 );
 
 CREATE OR REPLACE FUNCTION sprawdz_pesel()
