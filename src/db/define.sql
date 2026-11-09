@@ -122,8 +122,8 @@ CREATE TABLE "Rezerwacja" (
     "Pokoj" INTEGER NOT NULL,
     "Klient" INTEGER NOT NULL,
     "Start" DATE NOT NULL,
-    "Fini" DATE NOT NULL,
-    "Opla" BOOLEAN DEFAULT FALSE,
+    "Finish" DATE NOT NULL,
+    "Oplata" BOOLEAN DEFAULT FALSE,
     CONSTRAINT "fk_Rezerwacja_Pokoj_Pokoje" FOREIGN KEY ("Pokoj")
         REFERENCES "Pokoje" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
@@ -148,8 +148,24 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+CREATE OR REPLACE FUNCTION pokrycie_rezerwacji()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF EXISTS(SELECT 1 FROM "Rezerwacja" WHERE "Pokoj" = NEW."Pokoj" AND "Finish" > NEW."Start" AND "Start" < NEW."Finish" ) THEN
+    RAISE EXCEPTION
+        'Room % is already reserved between % and %', NEW."Pokoj", NEW."Start", NEW."Finish";
+    END IF;
+
+    RETURN NEW;
+$$ LANGUAGE plpgsql
+
+CREATE TRIGGER trigger_pokrycie_rezerwacji BEFORE INSERT ON "Rezerwacja"
+FOR EACH ROW EXECUTE FUNCTION pokrycie_rezerwacji();
+
 CREATE TRIGGER trigger_sprawdz_pesel_klient BEFORE INSERT ON "Klient"
 FOR EACH ROW EXECUTE FUNCTION sprawdz_pesel();
 
 CREATE TRIGGER trigger_sprawdz_pesel_pracownik BEFORE INSERT ON "Pracownik"
 FOR EACH ROW EXECUTE FUNCTION sprawdz_pesel();
+
+

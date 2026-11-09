@@ -1314,8 +1314,8 @@ pub mod reservations {
         pub Pokoj: i32,
         pub Klient: i32,
         pub Start: chrono::NaiveDate,
-        pub Fini: chrono::NaiveDate,
-        pub Opla: bool,
+        pub Finishsh: chrono::NaiveDate,
+        pub Oplatata: bool,
     }
 
     #[derive(Debug, Serialize, Deserialize)]
@@ -1323,8 +1323,8 @@ pub mod reservations {
         pub Pokoj: i32,
         pub Klient: i32,
         pub Start: chrono::NaiveDate,
-        pub Fini: chrono::NaiveDate,
-        pub Opla: bool,
+        pub Finish: chrono::NaiveDate,
+        pub Oplata: bool,
     }
 
     pub fn router() -> Router<AppState> {
@@ -1353,7 +1353,7 @@ pub mod reservations {
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Rezerwacja, sqlx::Error> {
         sqlx::query_as::<_, Rezerwacja>(
             r#"
-            SELECT "id", "Pokoj", "Klient", "Start", "Fini", "Opla"
+            SELECT "id", "Pokoj", "Klient", "Start", "Finish", "Oplata"
             FROM "Rezerwacja"
             WHERE "id" = $1
             "#,
@@ -1366,7 +1366,7 @@ pub mod reservations {
     pub async fn load_all(pool: &PgPool) -> Result<Vec<Rezerwacja>, sqlx::Error> {
         sqlx::query_as::<_, Rezerwacja>(
             r#"
-            SELECT "id", "Pokoj", "Klient", "Start", "Fini", "Opla"
+            SELECT "id", "Pokoj", "Klient", "Start", "Finish", "Oplata"
             FROM "Rezerwacja"
             ORDER BY "id"
             "#,
@@ -1381,16 +1381,16 @@ pub mod reservations {
     ) -> Result<Rezerwacja, sqlx::Error> {
         sqlx::query_as::<_, Rezerwacja>(
             r#"
-            INSERT INTO "Rezerwacja" ("Pokoj", "Klient", "Start", "Fini", "Opla")
+            INSERT INTO "Rezerwacja" ("Pokoj", "Klient", "Start", "Finish", "Oplata")
             VALUES ($1, $2, $3, $4, $5)
-            RETURNING "id", "Pokoj", "Klient", "Start", "Fini", "Opla"
+            RETURNING "id", "Pokoj", "Klient", "Start", "Finish", "Oplata"
             "#,
         )
         .bind(table.Pokoj)
         .bind(table.Klient)
         .bind(table.Start)
-        .bind(table.Fini)
-        .bind(table.Opla)
+        .bind(table.Finish)
+        .bind(table.Oplata)
         .fetch_one(pool)
         .await
     }
