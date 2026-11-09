@@ -2,18 +2,19 @@
 
 use axum::{
     Json, Router,
-    extract::Path,
-    extract::State,
+    extract::{Path, State},
     http::StatusCode,
+    middleware,
     routing::{self, get},
 };
 
 use super::AppState;
+use super::admin_layer;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use sqlx::PgPool;
 
-pub fn router() -> Router<AppState> {
+pub fn router(state: AppState) -> Router<AppState> {
     Router::new()
         .nest("/adresses", adresses::router())
         .nest("/hotels", hotels::router())
@@ -27,6 +28,7 @@ pub fn router() -> Router<AppState> {
         .nest("/clients", clients::router())
         .nest("/employees", employees::router())
         .nest("/reservations", reservations::router())
+        .layer(middleware::from_fn_with_state(state.clone(), admin_layer))
 }
 
 pub mod adresses {

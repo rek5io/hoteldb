@@ -99,7 +99,7 @@ fn main() {
                         .layer(middleware::from_fn_with_state(state.clone(), admin_layer)),
                 )
                 .route("/auth", post(auth))
-                .merge(api::router());
+                .merge(api::router(state.clone()));
 
             let router = Router::new()
                 .nest("/api", Router::new().nest("/v1", api_v1))

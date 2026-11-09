@@ -32,7 +32,7 @@ impl Permissions {
 }
 
 impl Auth {
-    const EXPIRE_TIME: Duration = Duration::from_secs(3);
+    const EXPIRE_TIME: Duration = Duration::from_hours(5);
 
     pub fn new() -> Self {
         Self {

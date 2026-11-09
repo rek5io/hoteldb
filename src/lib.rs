@@ -4,7 +4,7 @@ use axum::{
     Json,
     extract::{Request, State},
     http::StatusCode,
-    middleware::{self, FromFnLayer, Next},
+    middleware::Next,
     response::{Html, IntoResponse, Response},
 };
 use serde::{Deserialize, Serialize};
@@ -163,14 +163,10 @@ pub async fn client_layer(State(state): State<AppState>, request: Request, next:
     permission_layer_wrapper(state, request, next, required).await
 }
 
-pub fn auth_layer_builder<U>(
-    state: AppState,
+pub fn auth_layer_builder(
     required: auth::Permissions,
-) -> FromFnLayer<impl AsyncFn(State<AppState>, Request, Next) -> Response, AppState, U> {
-    middleware::from_fn_with_state(
-        state,
-        async move |state: State<AppState>, request: Request, next: Next| -> Response {
-            permission_layer_wrapper(state.0, request, next, required).await
-        },
-    )
+) -> impl AsyncFn(State<AppState>, Request, Next) -> Response {
+    async move |state: State<AppState>, request: Request, next: Next| -> Response {
+        permission_layer_wrapper(state.0, request, next, required).await
+    }
 }

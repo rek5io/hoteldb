@@ -2,218 +2,730 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Grand Hotel Manager - System Rezerwacji</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hotel — panel administracyjny</title>
 <style>
-:root{--primary:#0f172a;--accent:#2563eb;--accent-hover:#1d4ed8;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--danger:#ef4444;--success:#10b981;--warning:#f59e0b;--radius:12px;--shadow:0 4px 6px -1px rgba(0,0,0,.05),0 2px 4px -2px rgba(0,0,0,.05)}
-*{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);margin:0;padding:40px 20px}.container{max-width:1100px;margin:auto}.card{background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:24px}#login-section{max-width:440px;margin:60px auto;text-align:center}#login-section h1{font-size:1.75rem;margin:0 0 8px;color:var(--primary)}#login-section p{color:var(--muted);margin-bottom:24px;font-size:.95rem}h2,h3{color:var(--primary);margin-top:0}h2{font-size:1.5rem}h3{font-size:1.15rem;margin-bottom:16px;border-bottom:2px solid var(--border);padding-bottom:8px}.form-group{margin-bottom:18px;text-align:left}label{display:block;margin-bottom:6px;font-weight:600;font-size:.875rem}input,select{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.95rem;background:#fff}input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #2563eb1a}button{background:var(--accent);color:white;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;font-weight:600;font:inherit;transition:.2s;width:100%}button:hover{background:var(--accent-hover);transform:translateY(-1px)}button:disabled{opacity:.6;cursor:wait;transform:none}button.danger{background:var(--danger);padding:6px 12px;font-size:.85rem;width:auto}button.secondary{background:#e2e8f0;color:var(--text);width:auto;padding:8px 16px}.flex-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:end}.table-container{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--border)}th{background:#f1f5f9;color:var(--primary)}tr:hover td{background:#f8fafc}.badge{display:inline-flex;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:700;text-transform:uppercase}.badge-klient{background:#fef3c7;color:#d97706}.badge-pracownik{background:#e0f2fe;color:#0284c7}.badge-tech{background:#fee2e2;color:#dc2626}.status-paid{color:var(--success);font-weight:600}.status-pending{color:var(--warning);font-weight:600}.hidden{display:none!important}.user-header{display:flex;justify-content:space-between;align-items:center;background:var(--primary);color:white;padding:20px 28px;border-radius:var(--radius);margin-bottom:24px}.user-header h2{color:white;margin:0 0 6px;font-size:1.25rem}#tech-panel{border:2px dashed var(--danger);background:#fffafb}.notice{padding:12px 14px;border-radius:8px;background:#eff6ff;color:#1e40af;font-size:.88rem;margin:16px 0;text-align:left}.error{padding:12px 14px;border-radius:8px;background:#fef2f2;color:#b91c1c;margin:14px 0;text-align:left}.success{padding:12px 14px;border-radius:8px;background:#ecfdf5;color:#047857;margin:14px 0}.muted{color:var(--muted);font-size:.85rem}@media(max-width:600px){body{padding:18px 12px}.card{padding:20px}.user-header{gap:12px;align-items:flex-start;flex-direction:column}}
+:root {
+  color-scheme: dark;
+  --bg:#10141d;
+  --panel:#191f2b;
+  --panel2:#222c3c;
+  --border:#303b4d;
+  --text:#edf2fa;
+  --muted:#9aa8bb;
+  --accent:#79a6ff;
+  --danger:#ed6b75;
+  --success:#54c69a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,sans-serif
+}
+button,input,select{font:inherit}
+button{
+  border:0;border-radius:8px;padding:10px 14px;
+  background:var(--accent);color:#08101e;
+  font-weight:650;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,select{
+  width:100%;padding:10px 12px;border:1px solid var(--border);
+  border-radius:8px;background:var(--bg);color:var(--text)
+}
+label{display:grid;gap:6px;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{
+  width:min(420px,100%);padding:28px;
+  border:1px solid var(--border);border-radius:16px;background:var(--panel)
+}
+.login-card h1{margin-top:0}
+.login-form{display:grid;gap:14px}
+.layout{min-height:100vh;display:grid;grid-template-columns:245px minmax(0,1fr)}
+aside{
+  padding:22px 14px;background:var(--panel);
+  border-right:1px solid var(--border)
+}
+aside h2{padding:0 10px;font-size:17px}
+nav{display:grid;gap:5px;margin-top:25px}
+nav button{
+  text-align:left;background:transparent;color:var(--muted);
+  font-weight:500
+}
+nav button.active,nav button:hover{background:var(--panel2);color:var(--text)}
+main{min-width:0;padding:28px}
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:16px;margin-bottom:24px
+}
+.topbar h1{margin:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.toolbar input{max-width:340px}
+.secondary{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border)
+}
+.danger{
+  background:transparent;color:var(--danger);
+  border:1px solid var(--danger)
+}
+.table-wrap{
+  overflow:auto;border:1px solid var(--border);
+  border-radius:12px;background:var(--panel)
+}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{
+  padding:13px 15px;border-bottom:1px solid var(--border);
+  text-align:left;font-size:13px
+}
+th{color:var(--muted);background:var(--panel2)}
+tr:last-child td{border-bottom:0}
+.message{
+  margin:14px 0;padding:12px 14px;border-radius:8px;
+  background:var(--panel2);color:var(--muted);white-space:pre-wrap
+}
+.message.error{color:var(--danger)}
+.message.success{color:var(--success)}
+.modal-backdrop{
+  position:fixed;inset:0;z-index:5;display:grid;
+  place-items:center;padding:20px;background:#000a
+}
+.modal{
+  width:min(650px,100%);max-height:90vh;overflow:auto;
+  padding:24px;border:1px solid var(--border);
+  border-radius:14px;background:var(--panel)
+}
+.modal h2{margin-top:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.empty{padding:28px;color:var(--muted);text-align:center}
+small.hint{color:var(--muted);display:block;margin-top:12px;line-height:1.5}
+@media(max-width:800px){
+  .layout{grid-template-columns:1fr}
+  aside{border-right:0;border-bottom:1px solid var(--border)}
+  nav{display:flex;overflow-x:auto}
+  nav button{white-space:nowrap}
+  main{padding:18px}
+}
+@media(max-width:520px){
+  .form-grid{grid-template-columns:1fr}
+  .topbar{align-items:flex-start}
+}
 </style>
 </head>
 <body>
-<div class="container">
-  <div id="login-section" class="card">
-    <h1>Hotel Portal</h1>
-    <p>Zaloguj się, aby zarządzać rezerwacjami</p>
-    <div class="notice">Logowanie odbywa się przez backend: <code>POST /api/v1/auth</code>. Wpisz dane istniejącego konta z bazy.</div>
-    <div class="form-group"><label for="login-user">Login</label><input type="text" id="login-user" autocomplete="username" placeholder="np. jan.kowalski"></div>
-    <div class="form-group"><label for="login-pass">Hasło</label><input type="password" id="login-pass" autocomplete="current-password" placeholder="Hasło do konta"></div>
-    <div id="login-error" class="error hidden" role="alert"></div>
-    <button id="login-button" onclick="handleLogin()">Zaloguj się do systemu</button>
+
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <h1>Panel hotelowy</h1>
+    <p style="color:var(--muted)">Zaloguj się, aby zarządzać danymi.</p>
+    <form id="loginForm" class="login-form">
+      <label>Login
+        <input id="login" autocomplete="username" required>
+      </label>
+      <label>Hasło
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button type="submit">Zaloguj</button>
+    </form>
+    <div id="loginMessage" class="message hidden"></div>
+    <small class="hint">Dostęp do panelu wymaga uprawnień pracownika i administratora.</small>
   </div>
+</section>
 
-  <div id="app-section" class="hidden">
-    <div class="user-header">
-      <div><h2 id="welcome-msg">Witaj</h2><span id="user-role-badge" class="badge badge-klient">ZALOGOWANY</span></div>
-      <button class="secondary" onclick="handleLogout()">Wyloguj się</button>
+<section id="app" class="layout hidden">
+  <aside>
+    <h2>Panel hotelowy</h2>
+    <nav id="navigation"></nav>
+  </aside>
+  <main>
+    <div class="topbar">
+      <h1 id="pageTitle">Dane</h1>
+      <button id="logoutButton" class="secondary">Wyloguj</button>
     </div>
-    <div class="notice">Backend w przekazanym kodzie udostępnia obecnie logowanie <code>/auth</code> i administracyjny <code>/dump</code>. Pokoje, rezerwacje i konta poniżej pozostają przykładowymi danymi frontendu — nie są jeszcze zapisywane w bazie.</div>
+    <div class="toolbar">
+      <input id="searchInput" placeholder="Szukaj w pobranych danych...">
+      <button id="refreshButton" class="secondary">Odśwież</button>
+      <button id="addButton">Dodaj rekord</button>
+    </div>
+    <div id="status" class="message hidden"></div>
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty hidden">API nie zwróciło żadnych rekordów.</div>
+    </div>
+  </main>
+</section>
 
-    <div class="card"><h3>Dostępne pokoje i cennik</h3><div class="table-container"><table><thead><tr><th>Hotel</th><th>Typ pokoju</th><th>Cena za dobę</th></tr></thead><tbody id="rooms-table-body"></tbody></table></div></div>
-
-    <div class="card"><h3>Nowa rezerwacja (wersja demonstracyjna)</h3><div class="flex-row">
-      <div class="form-group"><label for="res-room">Wybierz pokój</label><select id="res-room"><option value="1">Grand Hotel Warszawa - Jednoosobowy Standard (180 zł)</option><option value="2">Grand Hotel Warszawa - Dwuosobowy Standard (280 zł)</option><option value="3">Hotel Wawel Kraków - Apartament Deluxe (550 zł)</option></select></div>
-      <div class="form-group"><label for="res-start">Data startu</label><input type="date" id="res-start" value="2026-07-01"></div>
-      <div class="form-group"><label for="res-fini">Data zakończenia</label><input type="date" id="res-fini" value="2026-07-07"></div>
-      <div><button onclick="createReservation()">Zarezerwuj</button></div>
-    </div></div>
-
-    <div class="card"><h3>Zarządzanie rezerwacjami (wersja demonstracyjna)</h3><div class="table-container"><table><thead><tr><th>ID / Użytkownik</th><th>Pokój</th><th>Od</th><th>Do</th><th>Doby</th><th>Do zapłaty</th><th>Status</th><th>Akcje</th></tr></thead><tbody id="reservations-table-body"></tbody></table></div></div>
-
-    <div id="tech-panel" class="card hidden"><h3 style="color:var(--danger)">Panel techniczny</h3><p class="muted">Przykładowe konta — nie są pobierane z backendu.</p><div class="table-container"><table><thead><tr><th>ID</th><th>Login</th><th>Email</th><th>Akcje</th></tr></thead><tbody id="accounts-table-body"></tbody></table></div></div>
+<div id="modalBackdrop" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2 id="modalTitle">Dodaj rekord</h2>
+    <form id="recordForm">
+      <div id="formFields" class="form-grid"></div>
+      <div class="modal-actions">
+        <button type="button" id="cancelModal" class="secondary">Anuluj</button>
+        <button type="submit">Zapisz</button>
+      </div>
+    </form>
   </div>
 </div>
-<script>
-/*
- * Jeżeli router api_v1 jest montowany pod innym prefiksem niż /api/v1,
- * zmień API_BASE, np. na "" gdy endpoint jest dostępny jako /auth.
- */
-const API_BASE = "/api/v1";
 
-let state = {
-  currentUser: null,
-  token: sessionStorage.getItem("hotel_token"),
-  rooms: [
-    {id:1,hotel:"Grand Hotel Warszawa",typ:"Jednoosobowy Standard",cena:180},
-    {id:2,hotel:"Grand Hotel Warszawa",typ:"Dwuosobowy Standard",cena:280},
-    {id:3,hotel:"Hotel Wawel Kraków",typ:"Apartament Deluxe",cena:550}
-  ],
-  reservations: [
-    {id:1,roomId:1,start:"2026-07-01",fini:"2026-07-07",opla:true,user:"jan.kowalski"},
-    {id:2,roomId:3,start:"2026-08-01",fini:"2026-08-14",opla:false,user:"tomasz.klient"}
-  ],
-  accounts: [
-    {id:1,login:"jan.kowalski",email:"jan.kowalski@example.com"},
-    {id:4,login:"katarzyna.wojcik",email:"katarzyna.w@hotel.com"},
-    {id:5,login:"marek.admin",email:"admin@hotel.com"}
-  ]
+<script>
+"use strict";
+
+const CONFIG = {
+  API_BASE: "/api/v1",
+  AUTH_PATH: "/auth",
+  TOKEN_HEADER: "Authorization",
+  TOKEN_PREFIX: "Bearer "
 };
 
-function showLoginError(message) {
-  const el = document.getElementById("login-error");
+const RESOURCES = {
+  adresses: {
+    title: "Adresy",
+    path: "/adresses",
+    fields: [
+      {name:"Miejscowsc",label:"Miejscowość",type:"text"},
+      {name:"Ulica",label:"Ulica",type:"text"},
+      {name:"KodPocztowy",label:"Kod pocztowy",type:"text"}
+    ]
+  },
+  hotels: {
+    title: "Hotele",
+    path: "/hotels",
+    fields: [
+      {name:"Adres",label:"Adres",type:"relation",resource:"adresses"}
+    ]
+  },
+  fixedDiscounts: {
+    title: "Stałe zniżki",
+    path: "/discounts/fixed",
+    fields: [
+      {name:"Typ",label:"Typ",type:"text"},
+      {name:"LiczbaDob",label:"Liczba dób",type:"number"},
+      {name:"PoziomZnizki",label:"Poziom zniżki",type:"number"}
+    ]
+  },
+  occasionalDiscounts: {
+    title: "Zniżki okazjonalne",
+    path: "/discounts/occasional",
+    deletePath: id => `/discounts/occasional/delete/${encodeURIComponent(id)}`,
+    fields: [
+      {name:"Typ",label:"Typ",type:"text"},
+      {name:"LiczbaDob",label:"Liczba dób",type:"number"},
+      {name:"PoziomZnizki",label:"Poziom zniżki",type:"number"}
+    ]
+  },
+  roomTypes: {
+    title: "Typy pokoi",
+    path: "/rooms/types",
+    fields: [
+      {name:"Typ",label:"Typ",type:"text"},
+      {name:"StalaPrzecena",label:"Stała zniżka",type:"relation",resource:"fixedDiscounts"},
+      {name:"PrzecenaOkazjonalna",label:"Zniżka okazjonalna",type:"relation",resource:"occasionalDiscounts"}
+    ]
+  },
+  rooms: {
+    title: "Pokoje",
+    path: "/rooms",
+    fields: [
+      {name:"Typ",label:"Typ pokoju",type:"relation",resource:"roomTypes"},
+      {name:"Hotel",label:"Hotel",type:"relation",resource:"hotels"},
+      {name:"CenaZaNoc",label:"Cena za noc",type:"number"}
+    ]
+  },
+  ageDiscounts: {
+    title: "Zniżki wiekowe",
+    path: "/age_discounts",
+    primaryKey: "Wiek",
+    fields: [
+      {name:"Wiek",label:"Wiek",type:"number"},
+      {name:"PoziomUlgi",label:"Poziom ulgi",type:"number"}
+    ]
+  },
+  permissions: {
+    title: "Uprawnienia",
+    path: "/permissions",
+    fields: [
+      {name:"Klient",label:"Klient",type:"checkbox"},
+      {name:"Pracownik",label:"Pracownik",type:"checkbox"},
+      {name:"ObslugaTechniczna",label:"Obsługa techniczna",type:"checkbox"},
+      {name:"Administacja",label:"Administracja",type:"checkbox"}
+    ]
+  },
+  accounts: {
+    title: "Konta",
+    path: "/accounts",
+    fields: [
+      {name:"Login",label:"Login",type:"text"},
+      {name:"PassHash",label:"Hash hasła",type:"password"},
+      {name:"Email",label:"E-mail",type:"email"},
+      {name:"Permisje",label:"Uprawnienia",type:"relation",resource:"permissions"}
+    ]
+  },
+  clients: {
+    title: "Klienci",
+    path: "/clients",
+    fields: [
+      {name:"Imie",label:"Imię",type:"text"},
+      {name:"Nazwisko",label:"Nazwisko",type:"text"},
+      {name:"Wiek",label:"Wiek",type:"number"},
+      {name:"Adres",label:"Adres",type:"relation",resource:"adresses"},
+      {name:"PESEL",label:"PESEL",type:"text"},
+      {name:"IdKonta",label:"Konto",type:"relation",resource:"accounts"}
+    ]
+  },
+  employees: {
+    title: "Pracownicy",
+    path: "/employees",
+    fields: [
+      {name:"Stanowisko",label:"Stanowisko",type:"text"},
+      {name:"Imie",label:"Imię",type:"text"},
+      {name:"Nazwisko",label:"Nazwisko",type:"text"},
+      {name:"Wiek",label:"Wiek",type:"number"},
+      {name:"DataUrodzenia",label:"Data urodzenia",type:"date"},
+      {name:"Adres",label:"Adres",type:"relation",resource:"adresses"},
+      {name:"PESEL",label:"PESEL",type:"text"},
+      {name:"StawkaGodzinowa",label:"Stawka godzinowa",type:"number"},
+      {name:"StawkaNadgodziny",label:"Stawka nadgodziny",type:"number"},
+      {name:"Premia",label:"Premia",type:"number"},
+      {name:"IdKonta",label:"Konto",type:"relation",resource:"accounts"}
+    ]
+  },
+  reservations: {
+    title: "Rezerwacje",
+    path: "/reservations",
+    fields: [
+      {name:"Pokoj",label:"Pokój",type:"relation",resource:"rooms"},
+      {name:"Klient",label:"Klient",type:"relation",resource:"clients"},
+      {name:"Start",label:"Początek",type:"date"},
+      {name:"Fini",label:"Koniec",type:"date"},
+      {name:"Opla",label:"Opłacona",type:"checkbox"}
+    ]
+  }
+};
+
+const state = {
+  token: null,
+  currentResource: "rooms",
+  rows: [],
+  cache: new Map()
+};
+
+const $ = selector => document.querySelector(selector);
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function getId(resource, row) {
+  return row[RESOURCES[resource].primaryKey || "id"];
+}
+
+function headers(json = false) {
+  const result = {};
+  if (json) result["Content-Type"] = "application/json";
+  if (state.token) {
+    result[CONFIG.TOKEN_HEADER] = CONFIG.TOKEN_PREFIX + state.token;
+  }
+  return result;
+}
+
+async function request(path, options = {}) {
+  const response = await fetch(CONFIG.API_BASE + path, {
+    ...options,
+    headers: {
+      ...headers(options.body !== undefined),
+      ...(options.headers || {})
+    }
+  });
+
+  const text = await response.text();
+  let data = null;
+
+  if (text) {
+    try { data = JSON.parse(text); }
+    catch { data = text; }
+  }
+
+  if (!response.ok) {
+    if (response.status === 401 && state.token) {
+      logout();
+      throw new Error("Sesja wygasła lub token jest nieprawidłowy. Zaloguj się ponownie.");
+    }
+    if (response.status === 403) {
+      throw new Error("Brak wymaganych uprawnień administratora.");
+    }
+    const detail = typeof data === "string" ? data : JSON.stringify(data);
+    throw new Error(`HTTP ${response.status}: ${detail || response.statusText}`);
+  }
+
+  return data;
+}
+
+function showMessage(message, type = "") {
+  const el = $("#status");
   el.textContent = message;
+  el.className = "message" + (type ? " " + type : "");
   el.classList.remove("hidden");
 }
 
-async function handleLogin() {
-  const login = document.getElementById("login-user").value.trim();
-  const password = document.getElementById("login-pass").value;
-  const button = document.getElementById("login-button");
-  const error = document.getElementById("login-error");
-  error.classList.add("hidden");
+function clearMessage() {
+  $("#status").classList.add("hidden");
+}
 
-  if (!login || !password) {
-    showLoginError("Podaj login i hasło.");
-    return;
+function setLoggedIn(value) {
+  $("#loginScreen").classList.toggle("hidden", value);
+  $("#app").classList.toggle("hidden", !value);
+}
+
+function buildNavigation() {
+  const nav = $("#navigation");
+  nav.innerHTML = "";
+
+  for (const [key, resource] of Object.entries(RESOURCES)) {
+    const button = document.createElement("button");
+    button.textContent = resource.title;
+    button.dataset.resource = key;
+    button.addEventListener("click", () => selectResource(key));
+    nav.appendChild(button);
   }
+}
 
-  button.disabled = true;
-  button.textContent = "Logowanie...";
+async function login(event) {
+  event.preventDefault();
+  $("#loginMessage").classList.add("hidden");
 
   try {
-    // Odpowiada dokładnie strukturze AuthPayload w Rust:
-    // { "login": "...", "password": "..." }
-    const response = await fetch(`${API_BASE}/auth`, {
+    const result = await request(CONFIG.AUTH_PATH, {
       method: "POST",
-      headers: {"Content-Type": "application/json", "Accept": "application/json"},
-      body: JSON.stringify({login, password})
+      body: JSON.stringify({
+        login: $("#login").value,
+        password: $("#password").value
+      })
     });
 
-    if (response.status === 401) {
-      showLoginError("Nieprawidłowy login lub hasło.");
-      return;
-    }
-    if (!response.ok) {
-      showLoginError(`Błąd serwera (${response.status}). Spróbuj ponownie.`);
-      return;
+    if (!result || typeof result.token !== "string" || !result.token) {
+      throw new Error("Odpowiedź logowania nie zawiera tokenu.");
     }
 
-    const data = await response.json();
-    if (!data.token || typeof data.token !== "string") {
-      showLoginError("Backend nie zwrócił tokenu w oczekiwanym formacie.");
-      return;
-    }
-
-    state.token = data.token;
-    state.currentUser = {login};
-    sessionStorage.setItem("hotel_token", data.token);
-    initApp();
-  } catch (err) {
-    console.error("Błąd logowania:", err);
-    showLoginError("Nie udało się połączyć z API. Sprawdź adres API i czy backend działa.");
-  } finally {
-    button.disabled = false;
-    button.textContent = "Zaloguj się do systemu";
+    state.token = result.token;
+    sessionStorage.setItem("hotel_api_token", state.token);
+    setLoggedIn(true);
+    await selectResource("rooms");
+  } catch (error) {
+    const el = $("#loginMessage");
+    el.textContent = error.message;
+    el.className = "message error";
+    el.classList.remove("hidden");
   }
 }
 
-function handleLogout() {
-  state.currentUser = null;
+function logout() {
   state.token = null;
-  sessionStorage.removeItem("hotel_token");
-  document.getElementById("login-pass").value = "";
-  document.getElementById("login-section").classList.remove("hidden");
-  document.getElementById("app-section").classList.add("hidden");
+  state.cache.clear();
+  state.rows = [];
+  sessionStorage.removeItem("hotel_api_token");
+  setLoggedIn(false);
 }
 
-function initApp() {
-  document.getElementById("login-section").classList.add("hidden");
-  document.getElementById("app-section").classList.remove("hidden");
-  document.getElementById("welcome-msg").textContent = `Zalogowany jako: ${state.currentUser.login}`;
-  // Endpoint /auth zwraca tylko token, więc frontend nie zgaduje roli użytkownika.
-  document.getElementById("user-role-badge").textContent = "ZALOGOWANY";
-  document.getElementById("tech-panel").classList.add("hidden");
-  renderRooms();
-  renderReservations();
+async function loadResource(resourceKey, force = false) {
+  if (!force && state.cache.has(resourceKey)) {
+    return state.cache.get(resourceKey);
+  }
+
+  const result = await request(RESOURCES[resourceKey].path);
+
+  if (!Array.isArray(result)) {
+    throw new Error(`Endpoint ${RESOURCES[resourceKey].path} nie zwrócił tablicy JSON.`);
+  }
+
+  state.cache.set(resourceKey, result);
+  return result;
 }
 
-// Przy odświeżeniu strony token pozostaje w sessionStorage.
-// Sam token nie zawiera tutaj informacji o loginie, więc prosimy o ponowne logowanie.
-if (state.token) {
-  state.token = null;
-  sessionStorage.removeItem("hotel_token");
-}
+async function selectResource(resourceKey) {
+  state.currentResource = resourceKey;
+  $("#pageTitle").textContent = RESOURCES[resourceKey].title;
 
-function renderRooms() {
-  document.getElementById("rooms-table-body").innerHTML = state.rooms.map(r =>
-    `<tr><td><strong>${escapeHtml(r.hotel)}</strong></td><td>${escapeHtml(r.typ)}</td><td>${r.cena.toFixed(2)} PLN</td></tr>`
-  ).join("");
-}
-
-function renderReservations() {
-  const tbody = document.getElementById("reservations-table-body");
-  tbody.innerHTML = "";
-  state.reservations.forEach(res => {
-    const room = state.rooms.find(r => r.id === res.roomId) || state.rooms[0];
-    const startD = new Date(res.start + "T00:00:00");
-    const finiD = new Date(res.fini + "T00:00:00");
-    const diffDays = Math.max(1, Math.ceil((finiD - startD) / 86400000));
-    const totalCost = diffDays * room.cena;
-    tbody.innerHTML += `<tr>
-      <td><strong>#${res.id}</strong><br><small>${escapeHtml(res.user)}</small></td>
-      <td>${escapeHtml(room.hotel)}<br><small>${escapeHtml(room.typ)}</small></td>
-      <td>${res.start}</td><td>${res.fini}</td><td>${diffDays} dni</td>
-      <td><strong>${totalCost.toFixed(2)} PLN</strong></td>
-      <td>${res.opla ? '<span class="status-paid">Opłacona</span>' : '<span class="status-pending">Oczekuje</span>'}</td>
-      <td><button class="danger" onclick="deleteReservation(${res.id})">Anuluj / Usuń</button></td>
-    </tr>`;
+  $("#navigation").querySelectorAll("button").forEach(button => {
+    button.classList.toggle("active", button.dataset.resource === resourceKey);
   });
+
+  clearMessage();
+  $("#tableBody").innerHTML = "";
+  $("#tableHead").innerHTML = "";
+  $("#emptyState").classList.add("hidden");
+
+  try {
+    state.rows = await loadResource(resourceKey, true);
+    renderTable();
+  } catch (error) {
+    state.rows = [];
+    renderTable();
+    showMessage(error.message, "error");
+  }
 }
 
-function createReservation() {
-  const roomId = Number(document.getElementById("res-room").value);
-  const start = document.getElementById("res-start").value;
-  const fini = document.getElementById("res-fini").value;
-  if (!start || !fini || fini <= start) {
-    alert("Data zakończenia musi przypadać po dacie rozpoczęcia.");
+function relationLabel(resourceKey, id) {
+  const records = state.cache.get(resourceKey) || [];
+  const record = records.find(item => String(getId(resourceKey, item)) === String(id));
+
+  if (!record) return id ?? "";
+
+  switch (resourceKey) {
+    case "clients":
+      return `${record.Imie ?? ""} ${record.Nazwisko ?? ""}`.trim() || id;
+    case "rooms":
+      return `Pokój ${record.id ?? id}`;
+    case "adresses":
+      return [record.Miejscowsc, record.Ulica, record.KodPocztowy]
+        .filter(Boolean).join(", ") || id;
+    case "hotels":
+      return `Hotel ${record.id ?? id}`;
+    case "accounts":
+      return record.Login || id;
+    case "permissions":
+      return `Uprawnienia ${record.id ?? id}`;
+    case "roomTypes":
+    case "fixedDiscounts":
+    case "occasionalDiscounts":
+      return record.Typ || id;
+    default:
+      return id;
+  }
+}
+
+function cellValue(resourceKey, row, field) {
+  const value = row[field.name];
+
+  if (field.type === "relation" && value !== null && value !== undefined) {
+    return relationLabel(field.resource, value);
+  }
+  if (typeof value === "boolean") return value ? "Tak" : "Nie";
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function renderTable() {
+  const resourceKey = state.currentResource;
+  const resource = RESOURCES[resourceKey];
+  const search = $("#searchInput").value.trim().toLocaleLowerCase("pl");
+
+  const columns = [
+    ...(resource.primaryKey ? [resource.primaryKey] : ["id"]),
+    ...resource.fields.map(field => field.name)
+  ];
+
+  const rows = state.rows.filter(row =>
+    columns.some(column =>
+      String(row[column] ?? "").toLocaleLowerCase("pl").includes(search)
+    )
+  );
+
+  $("#tableHead").innerHTML = `
+    <tr>
+      ${columns.map(column => `<th>${escapeHtml(column)}</th>`).join("")}
+      <th>Akcje</th>
+    </tr>
+  `;
+
+  $("#tableBody").innerHTML = rows.map(row => {
+    const cells = columns.map(column => {
+      const field = resource.fields.find(item => item.name === column);
+
+      if (column === "PassHash") return "<td>••••••</td>";
+
+      const value = field
+        ? cellValue(resourceKey, row, field)
+        : row[column];
+
+      return `<td>${escapeHtml(value)}</td>`;
+    }).join("");
+
+    const id = getId(resourceKey, row);
+
+    return `
+      <tr>
+        ${cells}
+        <td><button class="danger" data-delete="${escapeHtml(id)}">Usuń</button></td>
+      </tr>
+    `;
+  }).join("");
+
+  $("#tableBody").querySelectorAll("[data-delete]").forEach(button => {
+    button.addEventListener("click", () => deleteRecord(button.dataset.delete));
+  });
+
+  $("#emptyState").classList.toggle("hidden", rows.length !== 0);
+}
+
+async function loadRelations(resourceKey) {
+  const dependencies = [...new Set(
+    RESOURCES[resourceKey].fields
+      .filter(field => field.type === "relation")
+      .map(field => field.resource)
+  )];
+
+  await Promise.all(dependencies.map(key => loadResource(key, true)));
+}
+
+function createField(field) {
+  const wrapper = document.createElement("label");
+  wrapper.textContent = field.label;
+
+  let input;
+
+  if (field.type === "relation") {
+    input = document.createElement("select");
+    input.name = field.name;
+    input.required = true;
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Wybierz rekord";
+    input.appendChild(placeholder);
+
+    const records = state.cache.get(field.resource) || [];
+
+    for (const record of records) {
+      const id = getId(field.resource, record);
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent = relationLabel(field.resource, id);
+      input.appendChild(option);
+    }
+  } else {
+    input = document.createElement("input");
+    input.name = field.name;
+    input.type = field.type;
+
+    if (field.type !== "checkbox") {
+      input.required = true;
+    }
+  }
+
+  wrapper.appendChild(input);
+  return wrapper;
+}
+
+async function openAddModal() {
+  try {
+    await loadRelations(state.currentResource);
+  } catch (error) {
+    showMessage("Nie udało się pobrać danych powiązanych: " + error.message, "error");
     return;
   }
-  const newId = state.reservations.length ? Math.max(...state.reservations.map(r => r.id)) + 1 : 1;
-  state.reservations.push({id:newId,roomId,start,fini,opla:false,user:state.currentUser.login});
-  renderReservations();
-  alert("Dodano przykładową rezerwację. Nie została zapisana w bazie danych.");
+
+  const resource = RESOURCES[state.currentResource];
+  $("#modalTitle").textContent = "Dodaj: " + resource.title;
+  $("#formFields").innerHTML = "";
+
+  for (const field of resource.fields) {
+    $("#formFields").appendChild(createField(field));
+  }
+
+  $("#modalBackdrop").classList.remove("hidden");
 }
 
-function deleteReservation(id) {
-  if (confirm(`Czy na pewno chcesz usunąć rezerwację #${id}?`)) {
-    state.reservations = state.reservations.filter(r => r.id !== id);
-    renderReservations();
+function closeModal() {
+  $("#modalBackdrop").classList.add("hidden");
+}
+
+function readForm() {
+  const resource = RESOURCES[state.currentResource];
+  const form = $("#recordForm");
+  const result = {};
+
+  for (const field of resource.fields) {
+    const input = form.elements.namedItem(field.name);
+
+    if (field.type === "checkbox") {
+      result[field.name] = input.checked;
+    } else if (field.type === "number") {
+      result[field.name] = Number(input.value);
+    } else if (field.type === "relation") {
+      result[field.name] = Number(input.value);
+    } else {
+      result[field.name] = input.value;
+    }
+  }
+
+  return result;
+}
+
+async function addRecord(event) {
+  event.preventDefault();
+
+  const resource = RESOURCES[state.currentResource];
+
+  try {
+    await request(resource.path, {
+      method: "POST",
+      body: JSON.stringify(readForm())
+    });
+
+    closeModal();
+    $("#recordForm").reset();
+    state.cache.delete(state.currentResource);
+    state.rows = await loadResource(state.currentResource, true);
+    renderTable();
+    showMessage("Rekord został dodany.", "success");
+  } catch (error) {
+    showMessage("Nie udało się dodać rekordu: " + error.message, "error");
   }
 }
 
-function renderAccounts() {
-  document.getElementById("accounts-table-body").innerHTML = state.accounts.map(acc =>
-    `<tr><td>#${acc.id}</td><td><strong>${escapeHtml(acc.login)}</strong></td><td>${escapeHtml(acc.email)}</td>
-    <td><button class="secondary" onclick="editAccount(${acc.id})">Edytuj email</button></td></tr>`
-  ).join("");
+async function deleteRecord(id) {
+  if (!confirm("Czy na pewno usunąć ten rekord?")) return;
+
+  const resource = RESOURCES[state.currentResource];
+  const path = resource.deletePath
+    ? resource.deletePath(id)
+    : `${resource.path}/${encodeURIComponent(id)}`;
+
+  try {
+    await request(path, {method:"DELETE"});
+    state.cache.delete(state.currentResource);
+    state.rows = await loadResource(state.currentResource, true);
+    renderTable();
+    showMessage("Rekord został usunięty.", "success");
+  } catch (error) {
+    showMessage("Nie udało się usunąć rekordu: " + error.message, "error");
+  }
 }
-function editAccount(id) {
-  const acc = state.accounts.find(a => a.id === id);
-  const newEmail = prompt("Podaj nowy adres email:", acc.email);
-  if (newEmail) { acc.email = newEmail; renderAccounts(); }
+
+async function refreshCurrent() {
+  try {
+    state.rows = await loadResource(state.currentResource, true);
+    renderTable();
+    showMessage("Dane zostały odświeżone.", "success");
+  } catch (error) {
+    showMessage(error.message, "error");
+  }
 }
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+$("#loginForm").addEventListener("submit", login);
+$("#logoutButton").addEventListener("click", logout);
+$("#addButton").addEventListener("click", openAddModal);
+$("#cancelModal").addEventListener("click", closeModal);
+$("#recordForm").addEventListener("submit", addRecord);
+$("#refreshButton").addEventListener("click", refreshCurrent);
+$("#searchInput").addEventListener("input", renderTable);
+
+buildNavigation();
+
+const savedToken = sessionStorage.getItem("hotel_api_token");
+if (savedToken) {
+  state.token = savedToken;
+  setLoggedIn(true);
+  selectResource("rooms");
 }
 </script>
 </body>
