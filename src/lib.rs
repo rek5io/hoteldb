@@ -72,46 +72,8 @@ pub async fn auth(State(state): State<AppState>, Json(payload): Json<AuthPayload
         return StatusCode::UNAUTHORIZED.into_response();
     }
 
-    let mut token;
-
-    loop {
-        let bytes: [u8; 32] = rand::random();
-        token = auth::Token(hex::encode(bytes));
-
-        if !state.auth.has_token(&token).await {
-            break;
-        }
-    }
-
-    state
-        .auth
-        .add_user(token.clone(), auth::AccountId(account.id))
-        .await;
-
+    let token = state.auth.add_user(auth::AccountId(account.id)).await;
     (StatusCode::OK, Json(AuthToken { token: token.0 })).into_response()
-}
-
-pub async fn check_permissions(
-    state: &AppState,
-    token: auth::Token,
-    required: auth::Permissions,
-) -> bool {
-    let Some(account_id) = state.auth.get_account(token).await else {
-        return false;
-    };
-
-    let Ok(account) = api::accounts::load_one(&state.pool, account_id.0).await else {
-        return false;
-    };
-
-    let Ok(permissions) = api::permissions::load_one(&state.pool, account.Permisje).await else {
-        return false;
-    };
-
-    permissions.Klient >= required.client
-        && permissions.Pracownik >= required.employee
-        && permissions.ObslugaTechniczna >= required.tech_support
-        && permissions.Administacja >= required.admin
 }
 
 pub async fn permission_layer_wrapper(
@@ -134,7 +96,7 @@ pub async fn permission_layer_wrapper(
 
     let token = auth::Token(value.to_string());
 
-    if !check_permissions(&state, token, required).await {
+    if !auth::check_permissions(&state, token, required).await {
         return StatusCode::FORBIDDEN.into_response();
     }
 

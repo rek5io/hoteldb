@@ -51,7 +51,17 @@ impl Auth {
         let _ = self.tokens.write().await.remove(&token);
     }
 
-    pub async fn add_user(&self, token: Token, id: AccountId) {
+    pub async fn add_user(&self, id: AccountId) -> Token {
+        let mut token;
+        loop {
+            let bytes: [u8; 32] = rand::random();
+            token = Token(hex::encode(bytes));
+
+            if !self.has_token(&token).await {
+                break;
+            }
+        }
+
         log::debug!(
             "added token: {} {}, total: {}",
             token.0,
@@ -63,7 +73,9 @@ impl Auth {
             .tokens
             .write()
             .await
-            .insert(token, (id, Instant::now() + Self::EXPIRE_TIME));
+            .insert(token.clone(), (id, Instant::now() + Self::EXPIRE_TIME));
+
+        token
     }
 
     pub async fn has_token(&self, token: &Token) -> bool {
@@ -80,4 +92,28 @@ impl Auth {
 
         Some(id)
     }
+}
+
+pub async fn check_permissions(
+    state: &super::AppState,
+    token: Token,
+    required: Permissions,
+) -> bool {
+    let Some(account_id) = state.auth.get_account(token).await else {
+        return false;
+    };
+
+    let Ok(account) = super::api::accounts::load_one(&state.pool, account_id.0).await else {
+        return false;
+    };
+
+    let Ok(permissions) = super::api::permissions::load_one(&state.pool, account.Permisje).await
+    else {
+        return false;
+    };
+
+    permissions.Klient >= required.client
+        && permissions.Pracownik >= required.employee
+        && permissions.ObslugaTechniczna >= required.tech_support
+        && permissions.Administacja >= required.admin
 }
