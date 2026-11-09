@@ -1314,8 +1314,8 @@ pub mod reservations {
         pub Pokoj: i32,
         pub Klient: i32,
         pub Start: chrono::NaiveDate,
-        pub Finishsh: chrono::NaiveDate,
-        pub Oplatata: bool,
+        pub Finish: chrono::NaiveDate,
+        pub Oplata: bool,
     }
 
     #[derive(Debug, Serialize, Deserialize)]

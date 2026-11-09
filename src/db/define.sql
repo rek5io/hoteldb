@@ -130,7 +130,7 @@ CREATE TABLE "Rezerwacja" (
     CONSTRAINT "fk_Rezerwacja_Klient_Klient" FOREIGN KEY ("Klient")
         REFERENCES "Klient" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
-    CONSTRAINT "chk_Rezerwacja_Daty" CHECK ("Fini" >= "Start")
+    CONSTRAINT "chk_Rezerwacja_Daty" CHECK ("Finish" >= "Start")
 );
 
 CREATE OR REPLACE FUNCTION sprawdz_pesel()
@@ -157,7 +157,8 @@ BEGIN
     END IF;
 
     RETURN NEW;
-$$ LANGUAGE plpgsql
+END;
+$$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_pokrycie_rezerwacji BEFORE INSERT ON "Rezerwacja"
 FOR EACH ROW EXECUTE FUNCTION pokrycie_rezerwacji();

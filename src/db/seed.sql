@@ -161,7 +161,7 @@ INSERT INTO "Pracownik" ("id", "Stanowisko", "Imie", "Nazwisko", "Wiek", "DataUr
 ALTER SEQUENCE "Pracownik_id_seq" RESTART WITH 6;
 
 
-INSERT INTO "Rezerwacja" ("id", "Pokoj", "Klient", "Start", "Fini", "Opla") VALUES
+INSERT INTO "Rezerwacja" ("id", "Pokoj", "Klient", "Start", "Finish", "Oplata") VALUES
 (1, 1, 1, '2026-05-01', '2026-05-05', TRUE),
 (2, 1, 2, '2026-06-10', '2026-06-17', TRUE),
 (3, 1, 3, '2026-07-01', '2026-07-15', FALSE),
