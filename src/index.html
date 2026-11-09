@@ -1,515 +1,220 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grand Hotel Manager - System Rezerwacji</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #0f172a;
-            --primary-light: #1e293b;
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --danger: #ef4444;
-            --danger-hover: #dc2626;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --radius: 12px;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-            --transition: all 0.2s ease-in-out;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 40px 20px;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-
-        /* Karty */
-        .card {
-            background: var(--card-bg);
-            border-radius: var(--radius);
-            padding: 28px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-            margin-bottom: 24px;
-            transition: var(--transition);
-        }
-
-        /* Ekran logowania */
-        #login-section {
-            max-width: 440px;
-            margin: 60px auto;
-            text-align: center;
-        }
-        #login-section h1 {
-            font-size: 1.75rem;
-            margin-bottom: 8px;
-            color: var(--primary);
-        }
-        #login-section p {
-            color: var(--text-muted);
-            margin-bottom: 24px;
-            font-size: 0.95rem;
-        }
-
-        /* Nagłówki sekcji */
-        h2, h3 {
-            color: var(--primary);
-            margin-top: 0;
-        }
-        h2 { font-size: 1.5rem; }
-        h3 { font-size: 1.15rem; margin-bottom: 16px; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
-
-        /* Formularze */
-        .form-group {
-            margin-bottom: 18px;
-            text-align: left;
-        }
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 600;
-            font-size: 0.875rem;
-            color: var(--text);
-        }
-        input, select {
-            width: 100%;
-            padding: 12px 16px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-family: inherit;
-            font-size: 0.95rem;
-            background-color: #fff;
-            transition: var(--transition);
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        /* Przyciski */
-        button {
-            background-color: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 12px 20px;
-            cursor: pointer;
-            font-weight: 600;
-            font-family: inherit;
-            font-size: 0.95rem;
-            transition: var(--transition);
-            width: 100%;
-        }
-        button:hover {
-            background-color: var(--accent-hover);
-            transform: translateY(-1px);
-        }
-        button.danger {
-            background-color: var(--danger);
-            padding: 6px 12px;
-            font-size: 0.85rem;
-            width: auto;
-        }
-        button.danger:hover {
-            background-color: var(--danger-hover);
-        }
-        button.secondary {
-            background-color: #e2e8f0;
-            color: var(--text);
-            width: auto;
-            padding: 8px 16px;
-        }
-        button.secondary:hover {
-            background-color: #cbd5e1;
-        }
-
-        /* Układ siatki i flex */
-        .flex-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            align-items: end;
-        }
-
-        /* Tabele */
-        .table-container {
-            overflow-x: auto;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 12px;
-            font-size: 0.95rem;
-        }
-        th, td {
-            padding: 14px 16px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-        th {
-            background-color: #f1f5f9;
-            color: var(--primary);
-            font-weight: 600;
-        }
-        tr:hover td {
-            background-color: #f8fafc;
-        }
-
-        /* Badge ról i statusów */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .badge-klient { background-color: #fef3c7; color: #d97706; }
-        .badge-pracownik { background-color: #e0f2fe; color: #0284c7; }
-        .badge-tech { background-color: #fee2e2; color: #dc2626; }
-        
-        .status-paid { color: var(--success); font-weight: 600; }
-        .status-pending { color: var(--warning); font-weight: 600; }
-
-        .hidden { display: none !important; }
-
-        /* Nagłówek użytkownika */
-        .user-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--primary);
-            color: white;
-            padding: 20px 28px;
-            border-radius: var(--radius);
-            margin-bottom: 24px;
-            box-shadow: var(--shadow);
-        }
-        .user-header h2 {
-            color: white;
-            margin: 0 0 6px 0;
-            font-size: 1.25rem;
-        }
-
-        #tech-panel {
-            border: 2px dashed var(--danger);
-            background-color: #fffafb;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Hotel Manager - System Rezerwacji</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#0f172a;--accent:#2563eb;--accent-hover:#1d4ed8;--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--danger:#ef4444;--success:#10b981;--warning:#f59e0b;--radius:12px;--shadow:0 4px 6px -1px rgba(0,0,0,.05),0 2px 4px -2px rgba(0,0,0,.05)}
+*{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);margin:0;padding:40px 20px}.container{max-width:1100px;margin:auto}.card{background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:24px}#login-section{max-width:440px;margin:60px auto;text-align:center}#login-section h1{font-size:1.75rem;margin:0 0 8px;color:var(--primary)}#login-section p{color:var(--muted);margin-bottom:24px;font-size:.95rem}h2,h3{color:var(--primary);margin-top:0}h2{font-size:1.5rem}h3{font-size:1.15rem;margin-bottom:16px;border-bottom:2px solid var(--border);padding-bottom:8px}.form-group{margin-bottom:18px;text-align:left}label{display:block;margin-bottom:6px;font-weight:600;font-size:.875rem}input,select{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.95rem;background:#fff}input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #2563eb1a}button{background:var(--accent);color:white;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;font-weight:600;font:inherit;transition:.2s;width:100%}button:hover{background:var(--accent-hover);transform:translateY(-1px)}button:disabled{opacity:.6;cursor:wait;transform:none}button.danger{background:var(--danger);padding:6px 12px;font-size:.85rem;width:auto}button.secondary{background:#e2e8f0;color:var(--text);width:auto;padding:8px 16px}.flex-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;align-items:end}.table-container{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--border)}th{background:#f1f5f9;color:var(--primary)}tr:hover td{background:#f8fafc}.badge{display:inline-flex;padding:4px 10px;border-radius:20px;font-size:.75rem;font-weight:700;text-transform:uppercase}.badge-klient{background:#fef3c7;color:#d97706}.badge-pracownik{background:#e0f2fe;color:#0284c7}.badge-tech{background:#fee2e2;color:#dc2626}.status-paid{color:var(--success);font-weight:600}.status-pending{color:var(--warning);font-weight:600}.hidden{display:none!important}.user-header{display:flex;justify-content:space-between;align-items:center;background:var(--primary);color:white;padding:20px 28px;border-radius:var(--radius);margin-bottom:24px}.user-header h2{color:white;margin:0 0 6px;font-size:1.25rem}#tech-panel{border:2px dashed var(--danger);background:#fffafb}.notice{padding:12px 14px;border-radius:8px;background:#eff6ff;color:#1e40af;font-size:.88rem;margin:16px 0;text-align:left}.error{padding:12px 14px;border-radius:8px;background:#fef2f2;color:#b91c1c;margin:14px 0;text-align:left}.success{padding:12px 14px;border-radius:8px;background:#ecfdf5;color:#047857;margin:14px 0}.muted{color:var(--muted);font-size:.85rem}@media(max-width:600px){body{padding:18px 12px}.card{padding:20px}.user-header{gap:12px;align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body>
-
 <div class="container">
-    <!-- PANEL LOGOWANIA -->
-    <div id="login-section" class="card">
-        <h1>Hotel Portal</h1>
-        <p>Zaloguj się, aby zarządzać rezerwacjami</p>
-        
-        <div class="form-group">
-            <label>Wybierz konto demonstracyjne:</label>
-            <select id="quick-login" onchange="fillLogin()">
-                <option value="">-- Wybierz profil --</option>
-                <option value="jan.kowalski|klient">Jan Kowalski (Klient)</option>
-                <option value="katarzyna.wojcik|pracownik">Katarzyna Wójcik (Pracownik)</option>
-                <option value="marek.admin|tech">Marek Administrator (Techniczny / Admin)</option>
-            </select>
-        </div>
-        
-        <div class="form-group">
-            <label>Login / Email</label>
-            <input type="text" id="login-user" placeholder="np. jan.kowalski">
-        </div>
-        
-        <div class="form-group">
-            <label>Hasło (PassHash)</label>
-            <input type="password" id="login-pass" placeholder="••••••••">
-        </div>
+  <div id="login-section" class="card">
+    <h1>Hotel Portal</h1>
+    <p>Zaloguj się, aby zarządzać rezerwacjami</p>
+    <div class="notice">Logowanie odbywa się przez backend: <code>POST /api/v1/auth</code>. Wpisz dane istniejącego konta z bazy.</div>
+    <div class="form-group"><label for="login-user">Login</label><input type="text" id="login-user" autocomplete="username" placeholder="np. jan.kowalski"></div>
+    <div class="form-group"><label for="login-pass">Hasło</label><input type="password" id="login-pass" autocomplete="current-password" placeholder="Hasło do konta"></div>
+    <div id="login-error" class="error hidden" role="alert"></div>
+    <button id="login-button" onclick="handleLogin()">Zaloguj się do systemu</button>
+  </div>
 
-        <button onclick="handleLogin()">Zaloguj się do systemu</button>
+  <div id="app-section" class="hidden">
+    <div class="user-header">
+      <div><h2 id="welcome-msg">Witaj</h2><span id="user-role-badge" class="badge badge-klient">ZALOGOWANY</span></div>
+      <button class="secondary" onclick="handleLogout()">Wyloguj się</button>
     </div>
+    <div class="notice">Backend w przekazanym kodzie udostępnia obecnie logowanie <code>/auth</code> i administracyjny <code>/dump</code>. Pokoje, rezerwacje i konta poniżej pozostają przykładowymi danymi frontendu — nie są jeszcze zapisywane w bazie.</div>
 
-    <!-- PANEL GŁÓWNY -->
-    <div id="app-section" class="hidden">
-        <div class="user-header">
-            <div>
-                <h2 id="welcome-msg">Witaj</h2>
-                <span id="user-role-badge" class="badge">Rola</span>
-            </div>
-            <button class="secondary" onclick="handleLogout()">Wyloguj się</button>
-        </div>
+    <div class="card"><h3>Dostępne pokoje i cennik</h3><div class="table-container"><table><thead><tr><th>Hotel</th><th>Typ pokoju</th><th>Cena za dobę</th></tr></thead><tbody id="rooms-table-body"></tbody></table></div></div>
 
-        <!-- DOSTĘPNOŚĆ I CENNIK -->
-        <div class="card">
-            <h3>Dostępne pokoje i cennik</h3>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Hotel</th>
-                            <th>Typ Pokoju</th>
-                            <th>Cena za dobę</th>
-                        </tr>
-                    </thead>
-                    <tbody id="rooms-table-body"></tbody>
-                </table>
-            </div>
-        </div>
+    <div class="card"><h3>Nowa rezerwacja (wersja demonstracyjna)</h3><div class="flex-row">
+      <div class="form-group"><label for="res-room">Wybierz pokój</label><select id="res-room"><option value="1">Grand Hotel Warszawa - Jednoosobowy Standard (180 zł)</option><option value="2">Grand Hotel Warszawa - Dwuosobowy Standard (280 zł)</option><option value="3">Hotel Wawel Kraków - Apartament Deluxe (550 zł)</option></select></div>
+      <div class="form-group"><label for="res-start">Data startu</label><input type="date" id="res-start" value="2026-07-01"></div>
+      <div class="form-group"><label for="res-fini">Data zakończenia</label><input type="date" id="res-fini" value="2026-07-07"></div>
+      <div><button onclick="createReservation()">Zarezerwuj</button></div>
+    </div></div>
 
-        <!-- ZAMAWIANIE REZERWACJI -->
-        <div class="card">
-            <h3>Nowa rezerwacja</h3>
-            <div class="flex-row">
-                <div class="form-group" style="margin-bottom:0;">
-                    <label>Wybierz pokój</label>
-                    <select id="res-room">
-                        <option value="1">Grand Hotel Warszawa - Jednoosobowy Standard (180 zł)</option>
-                        <option value="2">Grand Hotel Warszawa - Dwuosobowy Standard (280 zł)</option>
-                        <option value="3">Hotel Wawel Kraków - Apartament Deluxe (550 zł)</option>
-                    </select>
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                    <label>Data startu</label>
-                    <input type="date" id="res-start" value="2026-07-01">
-                </div>
-                <div class="form-group" style="margin-bottom:0;">
-                    <label>Data zakończenia (Fini)</label>
-                    <input type="date" id="res-fini" value="2026-07-07">
-                </div>
-                <div>
-                    <button onclick="createReservation()">Zarezerwuj</button>
-                </div>
-            </div>
-        </div>
+    <div class="card"><h3>Zarządzanie rezerwacjami (wersja demonstracyjna)</h3><div class="table-container"><table><thead><tr><th>ID / Użytkownik</th><th>Pokój</th><th>Od</th><th>Do</th><th>Doby</th><th>Do zapłaty</th><th>Status</th><th>Akcje</th></tr></thead><tbody id="reservations-table-body"></tbody></table></div></div>
 
-        <!-- LISTA REZERWACJI I KALKULACJA -->
-        <div class="card">
-            <h3>Zarządzanie rezerwacjami</h3>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID / Użytkownik</th>
-                            <th>Pokój</th>
-                            <th>Od</th>
-                            <th>Do</th>
-                            <th>Doby</th>
-                            <th>Do zapłaty</th>
-                            <th>Status</th>
-                            <th>Akcje</th>
-                        </tr>
-                    </thead>
-                    <tbody id="reservations-table-body"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- PANEL TECHNICZNY -->
-        <div id="tech-panel" class="card hidden">
-            <h3 style="color: var(--danger); border-color: #fca5a5;">Panel Administratora / Techniczny</h3>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: -8px;">Zaawansowane zarządzanie użytkownikami i kontami w bazie danych.</p>
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Login</th>
-                            <th>Email</th>
-                            <th>Akcje</th>
-                        </tr>
-                    </thead>
-                    <tbody id="accounts-table-body"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+    <div id="tech-panel" class="card hidden"><h3 style="color:var(--danger)">Panel techniczny</h3><p class="muted">Przykładowe konta — nie są pobierane z backendu.</p><div class="table-container"><table><thead><tr><th>ID</th><th>Login</th><th>Email</th><th>Akcje</th></tr></thead><tbody id="accounts-table-body"></tbody></table></div></div>
+  </div>
 </div>
-
 <script>
-    let state = {
-        currentUser: null,
-        rooms: [
-            { id: 1, hotel: 'Grand Hotel Warszawa', typ: 'Jednoosobowy Standard', cena: 180.00 },
-            { id: 2, hotel: 'Grand Hotel Warszawa', typ: 'Dwuosobowy Standard', cena: 280.00 },
-            { id: 3, hotel: 'Hotel Wawel Kraków', typ: 'Apartament Deluxe', cena: 550.00 }
-        ],
-        reservations: [
-            { id: 1, roomId: 1, start: '2026-07-01', fini: '2026-07-07', opla: true, user: 'jan.kowalski' },
-            { id: 2, roomId: 3, start: '2026-08-01', fini: '2026-08-14', opla: false, user: 'tomasz.klient' }
-        ],
-        accounts: [
-            { id: 1, login: 'jan.kowalski', email: 'jan.kowalski@example.com', role: 'klient' },
-            { id: 4, login: 'katarzyna.wojcik', email: 'katarzyna.w@hotel.com', role: 'pracownik' },
-            { id: 5, login: 'marek.admin', email: 'admin@hotel.com', role: 'tech' }
-        ]
-    };
+/*
+ * Jeżeli router api_v1 jest montowany pod innym prefiksem niż /api/v1,
+ * zmień API_BASE, np. na "" gdy endpoint jest dostępny jako /auth.
+ */
+const API_BASE = "/api/v1";
 
-    function fillLogin() {
-        const val = document.getElementById('quick-login').value;
-        if(!val) return;
-        const [login] = val.split('|');
-        document.getElementById('login-user').value = login;
-        document.getElementById('login-pass').value = 'secret123';
+let state = {
+  currentUser: null,
+  token: sessionStorage.getItem("hotel_token"),
+  rooms: [
+    {id:1,hotel:"Grand Hotel Warszawa",typ:"Jednoosobowy Standard",cena:180},
+    {id:2,hotel:"Grand Hotel Warszawa",typ:"Dwuosobowy Standard",cena:280},
+    {id:3,hotel:"Hotel Wawel Kraków",typ:"Apartament Deluxe",cena:550}
+  ],
+  reservations: [
+    {id:1,roomId:1,start:"2026-07-01",fini:"2026-07-07",opla:true,user:"jan.kowalski"},
+    {id:2,roomId:3,start:"2026-08-01",fini:"2026-08-14",opla:false,user:"tomasz.klient"}
+  ],
+  accounts: [
+    {id:1,login:"jan.kowalski",email:"jan.kowalski@example.com"},
+    {id:4,login:"katarzyna.wojcik",email:"katarzyna.w@hotel.com"},
+    {id:5,login:"marek.admin",email:"admin@hotel.com"}
+  ]
+};
+
+function showLoginError(message) {
+  const el = document.getElementById("login-error");
+  el.textContent = message;
+  el.classList.remove("hidden");
+}
+
+async function handleLogin() {
+  const login = document.getElementById("login-user").value.trim();
+  const password = document.getElementById("login-pass").value;
+  const button = document.getElementById("login-button");
+  const error = document.getElementById("login-error");
+  error.classList.add("hidden");
+
+  if (!login || !password) {
+    showLoginError("Podaj login i hasło.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Logowanie...";
+
+  try {
+    // Odpowiada dokładnie strukturze AuthPayload w Rust:
+    // { "login": "...", "password": "..." }
+    const response = await fetch(`${API_BASE}/auth`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify({login, password})
+    });
+
+    if (response.status === 401) {
+      showLoginError("Nieprawidłowy login lub hasło.");
+      return;
+    }
+    if (!response.ok) {
+      showLoginError(`Błąd serwera (${response.status}). Spróbuj ponownie.`);
+      return;
     }
 
-    function handleLogin() {
-        const loginInput = document.getElementById('login-user').value.trim();
-        let role = 'klient';
-        if(loginInput.includes('wojcik') || loginInput.includes('pracownik')) role = 'pracownik';
-        if(loginInput.includes('admin') || loginInput.includes('marek')) role = 'tech';
-
-        if(!loginInput) {
-            alert('Proszę podać login.');
-            return;
-        }
-
-        state.currentUser = { login: loginInput, role: role };
-        initApp();
+    const data = await response.json();
+    if (!data.token || typeof data.token !== "string") {
+      showLoginError("Backend nie zwrócił tokenu w oczekiwanym formacie.");
+      return;
     }
 
-    function handleLogout() {
-        state.currentUser = null;
-        document.getElementById('login-section').classList.remove('hidden');
-        document.getElementById('app-section').classList.add('hidden');
-    }
+    state.token = data.token;
+    state.currentUser = {login};
+    sessionStorage.setItem("hotel_token", data.token);
+    initApp();
+  } catch (err) {
+    console.error("Błąd logowania:", err);
+    showLoginError("Nie udało się połączyć z API. Sprawdź adres API i czy backend działa.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Zaloguj się do systemu";
+  }
+}
 
-    function initApp() {
-        document.getElementById('login-section').classList.add('hidden');
-        document.getElementById('app-section').classList.remove('hidden');
+function handleLogout() {
+  state.currentUser = null;
+  state.token = null;
+  sessionStorage.removeItem("hotel_token");
+  document.getElementById("login-pass").value = "";
+  document.getElementById("login-section").classList.remove("hidden");
+  document.getElementById("app-section").classList.add("hidden");
+}
 
-        document.getElementById('welcome-msg').innerText = `Zalogowany jako: ${state.currentUser.login}`;
-        const badge = document.getElementById('user-role-badge');
-        badge.innerText = state.currentUser.role.toUpperCase();
-        badge.className = 'badge ' + (state.currentUser.role === 'tech' ? 'badge-tech' : (state.currentUser.role === 'pracownik' ? 'badge-pracownik' : 'badge-klient'));
+function initApp() {
+  document.getElementById("login-section").classList.add("hidden");
+  document.getElementById("app-section").classList.remove("hidden");
+  document.getElementById("welcome-msg").textContent = `Zalogowany jako: ${state.currentUser.login}`;
+  // Endpoint /auth zwraca tylko token, więc frontend nie zgaduje roli użytkownika.
+  document.getElementById("user-role-badge").textContent = "ZALOGOWANY";
+  document.getElementById("tech-panel").classList.add("hidden");
+  renderRooms();
+  renderReservations();
+}
 
-        const techPanel = document.getElementById('tech-panel');
-        if(state.currentUser.role === 'tech') {
-            techPanel.classList.remove('hidden');
-            renderAccounts();
-        } else {
-            techPanel.classList.add('hidden');
-        }
+// Przy odświeżeniu strony token pozostaje w sessionStorage.
+// Sam token nie zawiera tutaj informacji o loginie, więc prosimy o ponowne logowanie.
+if (state.token) {
+  state.token = null;
+  sessionStorage.removeItem("hotel_token");
+}
 
-        renderRooms();
-        renderReservations();
-    }
+function renderRooms() {
+  document.getElementById("rooms-table-body").innerHTML = state.rooms.map(r =>
+    `<tr><td><strong>${escapeHtml(r.hotel)}</strong></td><td>${escapeHtml(r.typ)}</td><td>${r.cena.toFixed(2)} PLN</td></tr>`
+  ).join("");
+}
 
-    function renderRooms() {
-        const tbody = document.getElementById('rooms-table-body');
-        tbody.innerHTML = '';
-        state.rooms.forEach(r => {
-            tbody.innerHTML += `<tr><td><strong>${r.hotel}</strong></td><td>${r.typ}</td><td>${r.cena.toFixed(2)} PLN</td></tr>`;
-        });
-    }
+function renderReservations() {
+  const tbody = document.getElementById("reservations-table-body");
+  tbody.innerHTML = "";
+  state.reservations.forEach(res => {
+    const room = state.rooms.find(r => r.id === res.roomId) || state.rooms[0];
+    const startD = new Date(res.start + "T00:00:00");
+    const finiD = new Date(res.fini + "T00:00:00");
+    const diffDays = Math.max(1, Math.ceil((finiD - startD) / 86400000));
+    const totalCost = diffDays * room.cena;
+    tbody.innerHTML += `<tr>
+      <td><strong>#${res.id}</strong><br><small>${escapeHtml(res.user)}</small></td>
+      <td>${escapeHtml(room.hotel)}<br><small>${escapeHtml(room.typ)}</small></td>
+      <td>${res.start}</td><td>${res.fini}</td><td>${diffDays} dni</td>
+      <td><strong>${totalCost.toFixed(2)} PLN</strong></td>
+      <td>${res.opla ? '<span class="status-paid">Opłacona</span>' : '<span class="status-pending">Oczekuje</span>'}</td>
+      <td><button class="danger" onclick="deleteReservation(${res.id})">Anuluj / Usuń</button></td>
+    </tr>`;
+  });
+}
 
-    function renderReservations() {
-        const tbody = document.getElementById('reservations-table-body');
-        tbody.innerHTML = '';
-        
-        state.reservations.forEach(res => {
-            const room = state.rooms.find(r => r.id === res.roomId) || state.rooms[0];
-            const startD = new Date(res.start);
-            const finiD = new Date(res.fini);
-            const diffDays = Math.max(1, Math.ceil((finiD - startD) / (1000 * 60 * 60 * 24)));
-            const totalCost = diffDays * room.cena;
+function createReservation() {
+  const roomId = Number(document.getElementById("res-room").value);
+  const start = document.getElementById("res-start").value;
+  const fini = document.getElementById("res-fini").value;
+  if (!start || !fini || fini <= start) {
+    alert("Data zakończenia musi przypadać po dacie rozpoczęcia.");
+    return;
+  }
+  const newId = state.reservations.length ? Math.max(...state.reservations.map(r => r.id)) + 1 : 1;
+  state.reservations.push({id:newId,roomId,start,fini,opla:false,user:state.currentUser.login});
+  renderReservations();
+  alert("Dodano przykładową rezerwację. Nie została zapisana w bazie danych.");
+}
 
-            if(state.currentUser.role === 'klient' && res.user !== state.currentUser.login) return;
+function deleteReservation(id) {
+  if (confirm(`Czy na pewno chcesz usunąć rezerwację #${id}?`)) {
+    state.reservations = state.reservations.filter(r => r.id !== id);
+    renderReservations();
+  }
+}
 
-            let actionBtn = '';
-            if(state.currentUser.role === 'pracownik' || state.currentUser.role === 'tech') {
-                actionBtn = `<button class="danger" onclick="deleteReservation(${res.id})">Anuluj / Usuń</button>`;
-            }
-
-            tbody.innerHTML += `
-                <tr>
-                    <td><strong>#${res.id}</strong><br><small style="color:var(--text-muted)">${res.user}</small></td>
-                    <td>${room.hotel}<br><small style="color:var(--text-muted)">${room.typ}</small></td>
-                    <td>${res.start}</td>
-                    <td>${res.fini}</td>
-                    <td>${diffDays} dni</td>
-                    <td><strong>${totalCost.toFixed(2)} PLN</strong></td>
-                    <td>${res.opla ? '<span class="status-paid">Opłacona</span>' : '<span class="status-pending">Oczekuje</span>'}</td>
-                    <td>${actionBtn}</td>
-                </tr>
-            `;
-        });
-    }
-
-    function createReservation() {
-        const roomId = parseInt(document.getElementById('res-room').value);
-        const start = document.getElementById('res-start').value;
-        const fini = document.getElementById('res-fini').value;
-
-        if(!start || !fini) {
-            alert('Wybierz poprawne daty.');
-            return;
-        }
-
-        const newId = state.reservations.length ? state.reservations[state.reservations.length - 1].id + 1 : 1;
-        state.reservations.push({
-            id: newId,
-            roomId: roomId,
-            start: start,
-            fini: fini,
-            opla: false,
-            user: state.currentUser.login
-        });
-
-        alert('Rezerwacja została złożona pomyślnie!');
-        renderReservations();
-    }
-
-    function deleteReservation(id) {
-        if(confirm(`Czy na pewno chcesz usunąć rezerwację #${id}?`)) {
-            state.reservations = state.reservations.filter(r => r.id !== id);
-            renderReservations();
-        }
-    }
-
-    function renderAccounts() {
-        const tbody = document.getElementById('accounts-table-body');
-        tbody.innerHTML = '';
-        state.accounts.forEach(acc => {
-            tbody.innerHTML += `
-                <tr>
-                    <td>#${acc.id}</td>
-                    <td><strong>${acc.login}</strong></td>
-                    <td>${acc.email}</td>
-                    <td><button class="secondary" style="padding: 6px 12px; font-size: 0.85rem;" onclick="editAccount(${acc.id})">Edytuj email</button></td>
-                </tr>
-            `;
-        });
-    }
-
-    function editAccount(id) {
-        const acc = state.accounts.find(a => a.id === id);
-        const newEmail = prompt('Podaj nowy adres email:', acc.email);
-        if(newEmail) {
-            acc.email = newEmail;
-            renderAccounts();
-            alert('Zaktualizowano dane konta.');
-        }
-    }
+function renderAccounts() {
+  document.getElementById("accounts-table-body").innerHTML = state.accounts.map(acc =>
+    `<tr><td>#${acc.id}</td><td><strong>${escapeHtml(acc.login)}</strong></td><td>${escapeHtml(acc.email)}</td>
+    <td><button class="secondary" onclick="editAccount(${acc.id})">Edytuj email</button></td></tr>`
+  ).join("");
+}
+function editAccount(id) {
+  const acc = state.accounts.find(a => a.id === id);
+  const newEmail = prompt("Podaj nowy adres email:", acc.email);
+  if (newEmail) { acc.email = newEmail; renderAccounts(); }
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
 </script>
-
 </body>
 </html>
