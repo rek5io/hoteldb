@@ -29,6 +29,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         .nest("/clients", clients::router())
         .nest("/employees", employees::router())
         .nest("/reservations", reservations::router())
+        .nest("/reservation-people", reservation_people::router())
         .layer(middleware::from_fn_with_state(state.clone(), admin_layer))
 }
 
@@ -1539,5 +1540,135 @@ pub mod reservations {
             .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
         Ok((StatusCode::CREATED, Json(item)))
+    }
+}
+
+pub mod reservation_people {
+    use super::*;
+
+    #[derive(Debug, Serialize, Deserialize, FromRow)]
+    pub struct RezerwacjaOsoba {
+        pub Rezerwacja: i32,
+        pub Osoba: i32,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    pub struct CreateRezerwacjaOsoba {
+        pub Rezerwacja: i32,
+        pub Osoba: i32,
+    }
+
+    pub fn router() -> Router<AppState> {
+        Router::new()
+            .route("/", get(get_all).post(create))
+            .route("/{rezerwacja}/{osoba}", get(get_one).delete(delete))
+    }
+
+    pub async fn load_all(pool: &PgPool) -> Result<Vec<RezerwacjaOsoba>, sqlx::Error> {
+        sqlx::query_as::<_, RezerwacjaOsoba>(
+            r#"
+            SELECT "Rezerwacja", "Osoba"
+            FROM "RezerwacjaOsoba"
+            ORDER BY "Rezerwacja", "Osoba"
+            "#,
+        )
+        .fetch_all(pool)
+        .await
+    }
+
+    pub async fn load_one(
+        pool: &PgPool,
+        rezerwacja: i32,
+        osoba: i32,
+    ) -> Result<RezerwacjaOsoba, sqlx::Error> {
+        sqlx::query_as::<_, RezerwacjaOsoba>(
+            r#"
+            SELECT "Rezerwacja", "Osoba"
+            FROM "RezerwacjaOsoba"
+            WHERE "Rezerwacja" = $1 AND "Osoba" = $2
+            "#,
+        )
+        .bind(rezerwacja)
+        .bind(osoba)
+        .fetch_one(pool)
+        .await
+    }
+
+    pub async fn create_table(
+        pool: &PgPool,
+        table: CreateRezerwacjaOsoba,
+    ) -> Result<RezerwacjaOsoba, sqlx::Error> {
+        sqlx::query_as::<_, RezerwacjaOsoba>(
+            r#"
+            INSERT INTO "RezerwacjaOsoba" ("Rezerwacja", "Osoba")
+            VALUES ($1, $2)
+            RETURNING "Rezerwacja", "Osoba"
+            "#,
+        )
+        .bind(table.Rezerwacja)
+        .bind(table.Osoba)
+        .fetch_one(pool)
+        .await
+    }
+
+    pub async fn delete_table(
+        pool: &PgPool,
+        rezerwacja: i32,
+        osoba: i32,
+    ) -> Result<RezerwacjaOsoba, sqlx::Error> {
+        sqlx::query_as::<_, RezerwacjaOsoba>(
+            r#"
+            DELETE FROM "RezerwacjaOsoba"
+            WHERE "Rezerwacja" = $1 AND "Osoba" = $2
+            RETURNING "Rezerwacja", "Osoba"
+            "#,
+        )
+        .bind(rezerwacja)
+        .bind(osoba)
+        .fetch_one(pool)
+        .await
+    }
+
+    async fn get_all(
+        State(state): State<AppState>,
+    ) -> Result<Json<Vec<RezerwacjaOsoba>>, StatusCode> {
+        let items = load_all(&state.pool)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+        Ok(Json(items))
+    }
+
+    async fn get_one(
+        State(state): State<AppState>,
+        Path((rezerwacja, osoba)): Path<(i32, i32)>,
+    ) -> Result<Json<RezerwacjaOsoba>, StatusCode> {
+        let item = load_one(&state.pool, rezerwacja, osoba)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+
+        Ok(Json(item))
+    }
+
+    async fn create(
+        State(state): State<AppState>,
+        Json(payload): Json<CreateRezerwacjaOsoba>,
+    ) -> Result<(StatusCode, Json<RezerwacjaOsoba>), StatusCode> {
+        let item = create_table(&state.pool, payload)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+        Ok((StatusCode::CREATED, Json(item)))
+    }
+
+    async fn delete(
+        State(state): State<AppState>,
+        Path((rezerwacja, osoba)): Path<(i32, i32)>,
+    ) -> Result<Json<RezerwacjaOsoba>, StatusCode> {
+        let item = delete_table(&state.pool, rezerwacja, osoba)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+
+        Ok(Json(item))
     }
 }

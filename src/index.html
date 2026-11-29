@@ -308,6 +308,16 @@ const RESOURCES = {
       {name:"Finish",label:"Koniec",type:"date"},
       {name:"Oplata",label:"Opłacona",type:"checkbox"}
     ]
+  },
+  reservationPeople: {
+    title: "Osoby przypisane do rezerwacji",
+    path: "/reservation-people",
+    primaryKeys: ["Rezerwacja", "Osoba"],
+    deletePath: keys => `/reservation-people/${encodeURIComponent(keys[0])}/${encodeURIComponent(keys[1])}`,
+    fields: [
+      {name:"Rezerwacja",label:"Rezerwacja",type:"relation",resource:"reservations"},
+      {name:"Osoba",label:"Osoba",type:"relation",resource:"persons"}
+    ]
   }
 };
 
@@ -327,7 +337,9 @@ function escapeHtml(value) {
 }
 
 function getId(resource, row) {
-  return row[RESOURCES[resource].primaryKey || "id"];
+  const config = RESOURCES[resource];
+  if (config.primaryKeys) return config.primaryKeys.map(key => row[key]).join(" / ");
+  return row[config.primaryKey || "id"];
 }
 
 function headers(json = false) {
@@ -502,6 +514,8 @@ function relationLabel(resourceKey, id) {
     }
     case "rooms":
       return `Pokój ${record.id ?? id}`;
+    case "reservations":
+      return `Rezerwacja ${record.id ?? id} (${record.Start ?? "?"} – ${record.Finish ?? "?"})`;
     case "adresses":
       return [record.Miejscowsc, record.Ulica, record.KodPocztowy]
         .filter(Boolean).join(", ") || id;
@@ -538,7 +552,7 @@ function renderTable() {
   const search = $("#searchInput").value.trim().toLocaleLowerCase("pl");
 
   const columns = [...new Set([
-    ...(resource.primaryKey ? [resource.primaryKey] : ["id"]),
+    ...(resource.primaryKeys || (resource.primaryKey ? [resource.primaryKey] : ["id"])),
     ...resource.fields.map(field => field.name)
   ])];
 
@@ -568,12 +582,14 @@ function renderTable() {
       return `<td>${escapeHtml(value)}</td>`;
     }).join("");
 
-    const id = getId(resourceKey, row);
+    const deleteKey = resource.primaryKeys
+      ? encodeURIComponent(JSON.stringify(resource.primaryKeys.map(key => row[key])))
+      : getId(resourceKey, row);
 
     return `
       <tr>
         ${cells}
-        <td><button class="danger" data-delete="${escapeHtml(id)}">Usuń</button></td>
+        <td><button class="danger" data-delete="${escapeHtml(deleteKey)}">Usuń</button></td>
       </tr>
     `;
   }).join("");
@@ -711,9 +727,14 @@ async function deleteRecord(id) {
   if (!confirm("Czy na pewno usunąć ten rekord?")) return;
 
   const resource = RESOURCES[state.currentResource];
+  let key = id;
+  if (resource.primaryKeys) {
+    try { key = JSON.parse(decodeURIComponent(id)); }
+    catch { throw new Error("Nieprawidłowy klucz rekordu."); }
+  }
   const path = resource.deletePath
-    ? resource.deletePath(id)
-    : `${resource.path}/${encodeURIComponent(id)}`;
+    ? resource.deletePath(key)
+    : `${resource.path}/${encodeURIComponent(key)}`;
 
   try {
     await request(path, {method:"DELETE"});
