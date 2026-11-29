@@ -66,107 +66,89 @@ CREATE TABLE "Permisje" (
     "Administacja" INTEGER NOT NULL
 );
 
-CREATE TABLE "Konto" (
+CREATE TABLE "Osoba" (
     "id" SERIAL PRIMARY KEY,
-    "Login" VARCHAR(255) UNIQUE NOT NULL,
-    "PassHash" VARCHAR(255) NOT NULL,
-    "Email" VARCHAR(255) UNIQUE NOT NULL,
-    "Permisje" INTEGER NOT NULL,
-    CONSTRAINT "fk_Konto_Permisje_Permisje" FOREIGN KEY ("Permisje")
-        REFERENCES "Permisje" ("id")
+    "Imie" VARCHAR(255) NOT NULL,
+    "Nazwisko" VARCHAR(255) NOT NULL,
+    "PESEL" VARCHAR(11) NOT NULL UNIQUE,
+    "DataUrodzenia" DATE NOT NULL,
+    "Adres" INTEGER NOT NULL,
+
+    CONSTRAINT "fk_Osoba_Adres" FOREIGN KEY ("Adres")
+        REFERENCES "AdresySlownik" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
 CREATE TABLE "Klient" (
-    "id" SERIAL PRIMARY KEY,
-    "Imie" VARCHAR(255) NOT NULL,
-    "Nazwisko" VARCHAR(255) NOT NULL,
-    "Wiek" INTEGER NOT NULL,
-    "Adres" INTEGER NOT NULL,
-    "PESEL" VARCHAR(255) NOT NULL,
-    "IdKonta" INTEGER UNIQUE NOT NULL,
-    CONSTRAINT "fk_Klient_Adres_Adresy_slownik" FOREIGN KEY ("Adres")
-        REFERENCES "AdresySlownik" ("id")
-        ON UPDATE NO ACTION ON DELETE NO ACTION,
-    CONSTRAINT "fk_Klient_Wiek_UlgiZwWieku" FOREIGN KEY ("Wiek")
-        REFERENCES "UlgiZwWieku" ("Wiek")
-        ON UPDATE NO ACTION ON DELETE NO ACTION,
-    CONSTRAINT "fk_Klient_IdKonta_Konto" FOREIGN KEY ("IdKonta")
-        REFERENCES "Konto" ("id")
+    "Osoba" INTEGER PRIMARY KEY,
+
+    CONSTRAINT "fk_Klient_Osoba" FOREIGN KEY ("Osoba")
+        REFERENCES "Osoba" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
 CREATE TABLE "Pracownik" (
-    "id" SERIAL PRIMARY KEY,
+    "Osoba" INTEGER PRIMARY KEY,
     "Stanowisko" INTEGER NOT NULL,
-    "Imie" VARCHAR(255) NOT NULL,
-    "Nazwisko" VARCHAR(255) NOT NULL,
-    "Wiek" INTEGER NOT NULL,
-    "DataUrodzenia" DATE NOT NULL,
-    "Adres" INTEGER NOT NULL,
-    "PESEL" VARCHAR(255) NOT NULL,
     "StawkaGodzinowa" DOUBLE PRECISION NOT NULL,
     "StawkaNadgodziny" DOUBLE PRECISION NOT NULL,
     "Premia" INTEGER NOT NULL,
-    "IdKonta" INTEGER UNIQUE NOT NULL,
-    CONSTRAINT "fk_Pracownik_Adres_Adresy_slownik" FOREIGN KEY ("Adres")
-        REFERENCES "AdresySlownik" ("id")
+
+    CONSTRAINT "fk_Pracownik_Osoba" FOREIGN KEY ("Osoba")
+        REFERENCES "Osoba" ("id")
+        ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE TABLE "Konto" (
+    "id" SERIAL PRIMARY KEY,
+    "Osoba" INTEGER NOT NULL,
+    "Login" VARCHAR(255) UNIQUE NOT NULL,
+    "PassHash" VARCHAR(255) NOT NULL,
+    "Email" VARCHAR(255) UNIQUE NOT NULL,
+    "Permisje" INTEGER NOT NULL,
+
+    CONSTRAINT "fk_Konto_Permisje" FOREIGN KEY ("Permisje")
+        REFERENCES "Permisje" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
-    CONSTRAINT "fk__id_Pracownik" FOREIGN KEY ("IdKonta")
-        REFERENCES "Konto" ("id")
+    CONSTRAINT "fk_Konto_Osoba" FOREIGN KEY ("Osoba")
+        REFERENCES "Osoba" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
 CREATE TABLE "Rezerwacja" (
     "id" SERIAL PRIMARY KEY,
     "Pokoj" INTEGER NOT NULL,
-    "Klient" INTEGER NOT NULL,
+    "Osoba" INTEGER NOT NULL,
     "Start" DATE NOT NULL,
     "Finish" DATE NOT NULL,
-    "Oplata" BOOLEAN DEFAULT FALSE,
-    CONSTRAINT "fk_Rezerwacja_Pokoj_Pokoje" FOREIGN KEY ("Pokoj")
+    "Oplata" BOOLEAN DEFAULT FALSE NOT NULL,
+
+    CONSTRAINT "fk_Rezerwacja_Pokoj" FOREIGN KEY ("Pokoj")
         REFERENCES "Pokoje" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
-    CONSTRAINT "fk_Rezerwacja_Klient_Klient" FOREIGN KEY ("Klient")
-        REFERENCES "Klient" ("id")
+    CONSTRAINT "fk_Rezerwacja_Osoba" FOREIGN KEY ("Osoba")
+        REFERENCES "Klient" ("Osoba")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
-    CONSTRAINT "chk_Rezerwacja_Daty" CHECK ("Finish" >= "Start")
+    CONSTRAINT "chk_Rezerwacja_Daty" CHECK ("Finish" > "Start")
 );
-
-CREATE OR REPLACE FUNCTION sprawdz_pesel()
-RETURNS TRIGGER AS $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM "Klient" WHERE "PESEL" = NEW."PESEL") THEN
-        RAISE EXCEPTION 'A person with PESEL % already exists!', NEW."PESEL";
-    END IF;
-
-    IF EXISTS (SELECT 1 FROM "Pracownik" WHERE "PESEL" = NEW."PESEL") THEN
-        RAISE EXCEPTION 'A person with PESEL % already exists!', NEW."PESEL";
-    END IF;
-
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION pokrycie_rezerwacji()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF EXISTS(SELECT 1 FROM "Rezerwacja" WHERE "Pokoj" = NEW."Pokoj" AND "Finish" > NEW."Start" AND "Start" < NEW."Finish" ) THEN
-    RAISE EXCEPTION
-        'Room % is already reserved between % and %', NEW."Pokoj", NEW."Start", NEW."Finish";
+    IF EXISTS (
+        SELECT 1 FROM "Rezerwacja" WHERE
+        "Pokoj" = NEW."Pokoj"
+        AND "Finish" > NEW."Start"
+        AND "Start" < NEW."Finish"
+        AND (TG_OP = 'INSERT' OR "id" <> NEW."id")
+    ) THEN
+        RAISE EXCEPTION 'Room % is already reserved between % and %',
+            NEW."Pokoj", NEW."Start", NEW."Finish";
     END IF;
 
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE TRIGGER trigger_pokrycie_rezerwacji BEFORE INSERT ON "Rezerwacja"
+CREATE TRIGGER trigger_pokrycie_rezerwacji BEFORE INSERT OR UPDATE ON "Rezerwacja"
 FOR EACH ROW EXECUTE FUNCTION pokrycie_rezerwacji();
-
-CREATE TRIGGER trigger_sprawdz_pesel_klient BEFORE INSERT ON "Klient"
-FOR EACH ROW EXECUTE FUNCTION sprawdz_pesel();
-
-CREATE TRIGGER trigger_sprawdz_pesel_pracownik BEFORE INSERT ON "Pracownik"
-FOR EACH ROW EXECUTE FUNCTION sprawdz_pesel();
-
-

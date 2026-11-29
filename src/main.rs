@@ -107,7 +107,7 @@ fn main() {
                 .fallback(any(unknown))
                 .with_state(state);
 
-            let listener = tokio::net::TcpListener::bind("0.0.0.0:3000").await.unwrap();
+            let listener = tokio::net::TcpListener::bind("0.0.0.0:3001").await.unwrap();
 
             log::info!("axum start");
             axum::serve(listener, router).await.unwrap();

@@ -24,6 +24,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         .nest("/rooms", rooms::router())
         .nest("/age_discounts", age_discounts::router())
         .nest("/permissions", permissions::router())
+        .nest("/persons", persons::router())
         .nest("/accounts", accounts::router())
         .nest("/clients", clients::router())
         .nest("/employees", employees::router())
@@ -930,6 +931,7 @@ pub mod accounts {
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Konto {
         pub id: i32,
+        pub Osoba: i32,
         pub Login: String,
         pub PassHash: String,
         pub Email: String,
@@ -938,6 +940,7 @@ pub mod accounts {
 
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreateKonto {
+        pub Osoba: i32,
         pub Login: String,
         pub PassHash: String,
         pub Email: String,
@@ -970,7 +973,7 @@ pub mod accounts {
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Konto, sqlx::Error> {
         sqlx::query_as::<_, Konto>(
             r#"
-            SELECT "id", "Login", "PassHash", "Email", "Permisje"
+            SELECT "id", "Osoba", "Login", "PassHash", "Email", "Permisje"
             FROM "Konto"
             WHERE "id" = $1
             "#,
@@ -983,7 +986,7 @@ pub mod accounts {
     pub async fn load_all(pool: &PgPool) -> Result<Vec<Konto>, sqlx::Error> {
         sqlx::query_as::<_, Konto>(
             r#"
-            SELECT "id", "Login", "PassHash", "Email", "Permisje"
+            SELECT "id", "Osoba", "Login", "PassHash", "Email", "Permisje"
             FROM "Konto"
             ORDER BY "id"
             "#,
@@ -995,11 +998,12 @@ pub mod accounts {
     pub async fn create_table(pool: &PgPool, table: CreateKonto) -> Result<Konto, sqlx::Error> {
         sqlx::query_as::<_, Konto>(
             r#"
-            INSERT INTO "Konto" ("Login", "PassHash", "Email", "Permisje")
-            VALUES ($1, $2, $3, $4)
-            RETURNING "id", "Login", "PassHash", "Email", "Permisje"
+            INSERT INTO "Konto" ("Osoba", "Login", "PassHash", "Email", "Permisje")
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING "id", "Osoba", "Login", "PassHash", "Email", "Permisje"
             "#,
         )
+        .bind(table.Osoba)
         .bind(table.Login)
         .bind(table.PassHash)
         .bind(table.Email)
@@ -1036,30 +1040,143 @@ pub mod accounts {
     }
 }
 
+pub mod persons {
+    use super::*;
+
+    #[allow(non_snake_case)]
+    #[derive(Debug, Serialize, Deserialize, FromRow)]
+    pub struct Osoba {
+        pub id: i32,
+        pub Imie: String,
+        pub Nazwisko: String,
+        pub PESEL: String,
+        pub DataUrodzenia: chrono::NaiveDate,
+        pub Adres: i32,
+    }
+
+    #[allow(non_snake_case)]
+    #[derive(Debug, Serialize, Deserialize)]
+    pub struct CreateOsoba {
+        pub Imie: String,
+        pub Nazwisko: String,
+        pub PESEL: String,
+        pub DataUrodzenia: chrono::NaiveDate,
+        pub Adres: i32,
+    }
+
+    pub fn router() -> Router<AppState> {
+        Router::new()
+            .route("/", get(get_all).post(create))
+            .route("/{id}", get(get_one).delete(delete))
+    }
+
+    pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Osoba, sqlx::Error> {
+        sqlx::query_as(
+            r#"
+            DELETE FROM "Osoba" WHERE "id" = $1
+            RETURNING *
+            "#,
+        )
+        .bind(id)
+        .fetch_one(pool)
+        .await
+    }
+
+    async fn delete(
+        State(state): State<AppState>,
+        Path(id): Path<i32>,
+    ) -> Result<Json<Osoba>, StatusCode> {
+        let data = delete_table(&state.pool, id)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+
+        Ok(Json(data))
+    }
+
+    pub async fn load_one(pool: &PgPool, id: i32) -> Result<Osoba, sqlx::Error> {
+        sqlx::query_as::<_, Osoba>(
+            r#"
+            SELECT * FROM "Osoba"
+            WHERE "id" = $1
+            "#,
+        )
+        .bind(id)
+        .fetch_one(pool)
+        .await
+    }
+
+    pub async fn load_all(pool: &PgPool) -> Result<Vec<Osoba>, sqlx::Error> {
+        sqlx::query_as::<_, Osoba>(
+            r#"
+            SELECT * FROM "Osoba"
+            ORDER BY "id"
+            "#,
+        )
+        .fetch_all(pool)
+        .await
+    }
+
+    pub async fn create_table(pool: &PgPool, table: CreateOsoba) -> Result<Osoba, sqlx::Error> {
+        sqlx::query_as::<_, Osoba>(
+            r#"
+            INSERT INTO "Osoba" ("Imie", "Nazwisko", "PESEL", "DataUrodzenia", "Adres")
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING *
+            "#,
+        )
+        .bind(table.Imie)
+        .bind(table.Nazwisko)
+        .bind(table.PESEL)
+        .bind(table.DataUrodzenia)
+        .bind(table.Adres)
+        .fetch_one(pool)
+        .await
+    }
+
+    async fn get_one(
+        State(state): State<AppState>,
+        Path(id): Path<i32>,
+    ) -> Result<Json<Osoba>, StatusCode> {
+        let item = load_one(&state.pool, id)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+
+        Ok(Json(item))
+    }
+
+    async fn get_all(State(state): State<AppState>) -> Result<Json<Vec<Osoba>>, StatusCode> {
+        let items = load_all(&state.pool)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+        Ok(Json(items))
+    }
+
+    async fn create(
+        State(state): State<AppState>,
+        Json(payload): Json<CreateOsoba>,
+    ) -> Result<(StatusCode, Json<Osoba>), StatusCode> {
+        let item = create_table(&state.pool, payload)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+        Ok((StatusCode::CREATED, Json(item)))
+    }
+}
+
 pub mod clients {
     use super::*;
 
     #[allow(non_snake_case)]
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Klient {
-        pub id: i32,
-        pub Imie: String,
-        pub Nazwisko: String,
-        pub Wiek: i32,
-        pub Adres: i32,
-        pub PESEL: String,
-        pub IdKonta: i32,
+        pub Osoba: i32,
     }
 
     #[allow(non_snake_case)]
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreateKlient {
-        pub Imie: String,
-        pub Nazwisko: String,
-        pub Wiek: i32,
-        pub Adres: i32,
-        pub PESEL: String,
-        pub IdKonta: i32,
+        pub Osoba: i32,
     }
 
     pub fn router() -> Router<AppState> {
@@ -1069,7 +1186,7 @@ pub mod clients {
     }
 
     pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Klient, sqlx::Error> {
-        sqlx::query_as(r#"DELETE FROM "Klient" WHERE id = $1 RETURNING *"#)
+        sqlx::query_as(r#"DELETE FROM "Klient" WHERE "Osoba" = $1 RETURNING *"#)
             .bind(id)
             .fetch_one(pool)
             .await
@@ -1088,9 +1205,8 @@ pub mod clients {
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Klient, sqlx::Error> {
         sqlx::query_as::<_, Klient>(
             r#"
-            SELECT "id", "Imie", "Nazwisko", "Wiek", "Adres", "PESEL", "IdKonta"
-            FROM "Klient"
-            WHERE "id" = $1
+            SELECT "Osoba" FROM "Klient"
+            WHERE "Osoba" = $1
             "#,
         )
         .bind(id)
@@ -1101,9 +1217,8 @@ pub mod clients {
     pub async fn load_all(pool: &PgPool) -> Result<Vec<Klient>, sqlx::Error> {
         sqlx::query_as::<_, Klient>(
             r#"
-            SELECT "id", "Imie", "Nazwisko", "Wiek", "Adres", "PESEL", "IdKonta"
-            FROM "Klient"
-            ORDER BY "id"
+            SELECT "Osoba"FROM "Klient"
+            ORDER BY "Osoba"
             "#,
         )
         .fetch_all(pool)
@@ -1113,17 +1228,11 @@ pub mod clients {
     pub async fn create_table(pool: &PgPool, table: CreateKlient) -> Result<Klient, sqlx::Error> {
         sqlx::query_as::<_, Klient>(
             r#"
-            INSERT INTO "Klient" ("Imie", "Nazwisko", "Wiek", "Adres", "PESEL", "IdKonta")
-            VALUES ($1, $2, $3, $4, $5, $6)
-            RETURNING "id", "Imie", "Nazwisko", "Wiek", "Adres", "PESEL", "IdKonta"
+            INSERT INTO "Klient" ("Osoba") VALUES ($1)
+            RETURNING "Osoba"
             "#,
         )
-        .bind(table.Imie)
-        .bind(table.Nazwisko)
-        .bind(table.Wiek)
-        .bind(table.Adres)
-        .bind(table.PESEL)
-        .bind(table.IdKonta)
+        .bind(table.Osoba)
         .fetch_one(pool)
         .await
     }
@@ -1159,35 +1268,24 @@ pub mod clients {
 pub mod employees {
     use super::*;
 
+    #[allow(non_snake_case)]
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Pracownik {
-        pub id: i32,
+        pub Osoba: i32,
         pub Stanowisko: i32,
-        pub Imie: String,
-        pub Nazwisko: String,
-        pub Wiek: i32,
-        pub DataUrodzenia: chrono::NaiveDate,
-        pub Adres: i32,
-        pub PESEL: String,
         pub StawkaGodzinowa: f64,
         pub StawkaNadgodziny: f64,
         pub Premia: i32,
-        pub IdKonta: i32,
     }
 
+    #[allow(non_snake_case)]
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreatePracownik {
+        pub Osoba: i32,
         pub Stanowisko: i32,
-        pub Imie: String,
-        pub Nazwisko: String,
-        pub Wiek: i32,
-        pub DataUrodzenia: chrono::NaiveDate,
-        pub Adres: i32,
-        pub PESEL: String,
         pub StawkaGodzinowa: f64,
         pub StawkaNadgodziny: f64,
         pub Premia: i32,
-        pub IdKonta: i32,
     }
 
     pub fn router() -> Router<AppState> {
@@ -1197,10 +1295,16 @@ pub mod employees {
     }
 
     pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Pracownik, sqlx::Error> {
-        sqlx::query_as(r#"DELETE FROM "Pracownik" WHERE id = $1 RETURNING *"#)
-            .bind(id)
-            .fetch_one(pool)
-            .await
+        sqlx::query_as::<_, Pracownik>(
+            r#"
+            DELETE FROM "Pracownik"
+            WHERE "Osoba" = $1
+            RETURNING *
+            "#,
+        )
+        .bind(id)
+        .fetch_one(pool)
+        .await
     }
 
     async fn delete(
@@ -1210,18 +1314,16 @@ pub mod employees {
         let data = delete_table(&state.pool, id)
             .await
             .map_err(|_| StatusCode::NOT_FOUND)?;
+
         Ok(Json(data))
     }
 
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Pracownik, sqlx::Error> {
         sqlx::query_as::<_, Pracownik>(
             r#"
-            SELECT
-                "id", "Stanowisko", "Imie", "Nazwisko", "Wiek",
-                "DataUrodzenia", "Adres", "PESEL",
-                "StawkaGodzinowa", "StawkaNadgodziny", "Premia", "IdKonta"
+            SELECT "Osoba", "Stanowisko", "StawkaGodzinowa", "StawkaNadgodziny", "Premia"
             FROM "Pracownik"
-            WHERE "id" = $1
+            WHERE "Osoba" = $1
             "#,
         )
         .bind(id)
@@ -1232,12 +1334,9 @@ pub mod employees {
     pub async fn load_all(pool: &PgPool) -> Result<Vec<Pracownik>, sqlx::Error> {
         sqlx::query_as::<_, Pracownik>(
             r#"
-            SELECT
-                "id", "Stanowisko", "Imie", "Nazwisko", "Wiek",
-                "DataUrodzenia", "Adres", "PESEL",
-                "StawkaGodzinowa", "StawkaNadgodziny", "Premia", "IdKonta"
+            SELECT "Osoba", "Stanowisko", "StawkaGodzinowa", "StawkaNadgodziny", "Premia"
             FROM "Pracownik"
-            ORDER BY "id"
+            ORDER BY "Osoba"
             "#,
         )
         .fetch_all(pool)
@@ -1250,29 +1349,16 @@ pub mod employees {
     ) -> Result<Pracownik, sqlx::Error> {
         sqlx::query_as::<_, Pracownik>(
             r#"
-            INSERT INTO "Pracownik" (
-                "Stanowisko", "Imie", "Nazwisko", "Wiek",
-                "DataUrodzenia", "Adres", "PESEL",
-                "StawkaGodzinowa", "StawkaNadgodziny", "Premia", "IdKonta"
-            )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-            RETURNING
-                "id", "Stanowisko", "Imie", "Nazwisko", "Wiek",
-                "DataUrodzenia", "Adres", "PESEL",
-                "StawkaGodzinowa", "StawkaNadgodziny", "Premia", "IdKonta"
+            INSERT INTO "Pracownik" ("Osoba", "Stanowisko", "StawkaGodzinowa", "StawkaNadgodziny", "Premia")
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING *
             "#,
         )
+        .bind(table.Osoba)
         .bind(table.Stanowisko)
-        .bind(table.Imie)
-        .bind(table.Nazwisko)
-        .bind(table.Wiek)
-        .bind(table.DataUrodzenia)
-        .bind(table.Adres)
-        .bind(table.PESEL)
         .bind(table.StawkaGodzinowa)
         .bind(table.StawkaNadgodziny)
         .bind(table.Premia)
-        .bind(table.IdKonta)
         .fetch_one(pool)
         .await
     }
@@ -1284,6 +1370,7 @@ pub mod employees {
         let item = load_one(&state.pool, id)
             .await
             .map_err(|_| StatusCode::NOT_FOUND)?;
+
         Ok(Json(item))
     }
 
@@ -1291,6 +1378,7 @@ pub mod employees {
         let items = load_all(&state.pool)
             .await
             .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
         Ok(Json(items))
     }
 
@@ -1301,6 +1389,7 @@ pub mod employees {
         let item = create_table(&state.pool, payload)
             .await
             .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
         Ok((StatusCode::CREATED, Json(item)))
     }
 }
@@ -1308,20 +1397,22 @@ pub mod employees {
 pub mod reservations {
     use super::*;
 
+    #[allow(non_snake_case)]
     #[derive(Debug, Serialize, Deserialize, FromRow)]
     pub struct Rezerwacja {
         pub id: i32,
         pub Pokoj: i32,
-        pub Klient: i32,
+        pub Osoba: i32,
         pub Start: chrono::NaiveDate,
         pub Finish: chrono::NaiveDate,
         pub Oplata: bool,
     }
 
+    #[allow(non_snake_case)]
     #[derive(Debug, Serialize, Deserialize)]
     pub struct CreateRezerwacja {
         pub Pokoj: i32,
-        pub Klient: i32,
+        pub Osoba: i32,
         pub Start: chrono::NaiveDate,
         pub Finish: chrono::NaiveDate,
         pub Oplata: bool,
@@ -1334,10 +1425,16 @@ pub mod reservations {
     }
 
     pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Rezerwacja, sqlx::Error> {
-        sqlx::query_as(r#"DELETE FROM "Rezerwacja" WHERE id = $1 RETURNING *"#)
-            .bind(id)
-            .fetch_one(pool)
-            .await
+        sqlx::query_as::<_, Rezerwacja>(
+            r#"
+            DELETE FROM "Rezerwacja"
+            WHERE "id" = $1
+            RETURNING *
+            "#,
+        )
+        .bind(id)
+        .fetch_one(pool)
+        .await
     }
 
     async fn delete(
@@ -1347,13 +1444,20 @@ pub mod reservations {
         let data = delete_table(&state.pool, id)
             .await
             .map_err(|_| StatusCode::NOT_FOUND)?;
+
         Ok(Json(data))
     }
 
     pub async fn load_one(pool: &PgPool, id: i32) -> Result<Rezerwacja, sqlx::Error> {
         sqlx::query_as::<_, Rezerwacja>(
             r#"
-            SELECT "id", "Pokoj", "Klient", "Start", "Finish", "Oplata"
+            SELECT
+                "id",
+                "Pokoj",
+                "Osoba",
+                "Start",
+                "Finish",
+                "Oplata"
             FROM "Rezerwacja"
             WHERE "id" = $1
             "#,
@@ -1366,7 +1470,13 @@ pub mod reservations {
     pub async fn load_all(pool: &PgPool) -> Result<Vec<Rezerwacja>, sqlx::Error> {
         sqlx::query_as::<_, Rezerwacja>(
             r#"
-            SELECT "id", "Pokoj", "Klient", "Start", "Finish", "Oplata"
+            SELECT
+                "id",
+                "Pokoj",
+                "Osoba",
+                "Start",
+                "Finish",
+                "Oplata"
             FROM "Rezerwacja"
             ORDER BY "id"
             "#,
@@ -1381,13 +1491,19 @@ pub mod reservations {
     ) -> Result<Rezerwacja, sqlx::Error> {
         sqlx::query_as::<_, Rezerwacja>(
             r#"
-            INSERT INTO "Rezerwacja" ("Pokoj", "Klient", "Start", "Finish", "Oplata")
+            INSERT INTO "Rezerwacja" (
+                "Pokoj",
+                "Osoba",
+                "Start",
+                "Finish",
+                "Oplata"
+            )
             VALUES ($1, $2, $3, $4, $5)
-            RETURNING "id", "Pokoj", "Klient", "Start", "Finish", "Oplata"
+            RETURNING *
             "#,
         )
         .bind(table.Pokoj)
-        .bind(table.Klient)
+        .bind(table.Osoba)
         .bind(table.Start)
         .bind(table.Finish)
         .bind(table.Oplata)
@@ -1402,6 +1518,7 @@ pub mod reservations {
         let item = load_one(&state.pool, id)
             .await
             .map_err(|_| StatusCode::NOT_FOUND)?;
+
         Ok(Json(item))
     }
 
@@ -1409,6 +1526,7 @@ pub mod reservations {
         let items = load_all(&state.pool)
             .await
             .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
         Ok(Json(items))
     }
 
@@ -1419,6 +1537,7 @@ pub mod reservations {
         let item = create_table(&state.pool, payload)
             .await
             .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
         Ok((StatusCode::CREATED, Json(item)))
     }
 }

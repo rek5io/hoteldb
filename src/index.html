@@ -250,16 +250,28 @@ const RESOURCES = {
     title: "Uprawnienia",
     path: "/permissions",
     fields: [
-      {name:"Klient",label:"Klient",type:"checkbox"},
-      {name:"Pracownik",label:"Pracownik",type:"checkbox"},
-      {name:"ObslugaTechniczna",label:"Obsługa techniczna",type:"checkbox"},
-      {name:"Administacja",label:"Administracja",type:"checkbox"}
+      {name:"Klient",label:"Klient (0/1)",type:"number"},
+      {name:"Pracownik",label:"Pracownik (0/1)",type:"number"},
+      {name:"ObslugaTechniczna",label:"Obsługa techniczna (0/1)",type:"number"},
+      {name:"Administacja",label:"Administracja (0/1)",type:"number"}
+    ]
+  },
+  persons: {
+    title: "Osoby",
+    path: "/persons",
+    fields: [
+      {name:"Imie",label:"Imię",type:"text"},
+      {name:"Nazwisko",label:"Nazwisko",type:"text"},
+      {name:"PESEL",label:"PESEL",type:"text"},
+      {name:"DataUrodzenia",label:"Data urodzenia",type:"date"},
+      {name:"Adres",label:"Adres",type:"relation",resource:"adresses"}
     ]
   },
   accounts: {
     title: "Konta",
     path: "/accounts",
     fields: [
+      {name:"Osoba",label:"Osoba",type:"relation",resource:"persons"},
       {name:"Login",label:"Login",type:"text"},
       {name:"PassHash",label:"Hash hasła",type:"password"},
       {name:"Email",label:"E-mail",type:"email"},
@@ -269,30 +281,21 @@ const RESOURCES = {
   clients: {
     title: "Klienci",
     path: "/clients",
+    primaryKey: "Osoba",
     fields: [
-      {name:"Imie",label:"Imię",type:"text"},
-      {name:"Nazwisko",label:"Nazwisko",type:"text"},
-      {name:"Wiek",label:"Wiek",type:"number"},
-      {name:"Adres",label:"Adres",type:"relation",resource:"adresses"},
-      {name:"PESEL",label:"PESEL",type:"text"},
-      {name:"IdKonta",label:"Konto",type:"relation",resource:"accounts"}
+      {name:"Osoba",label:"Osoba",type:"relation",resource:"persons"}
     ]
   },
   employees: {
     title: "Pracownicy",
     path: "/employees",
+    primaryKey: "Osoba",
     fields: [
-      {name:"Stanowisko",label:"Stanowisko",type:"text"},
-      {name:"Imie",label:"Imię",type:"text"},
-      {name:"Nazwisko",label:"Nazwisko",type:"text"},
-      {name:"Wiek",label:"Wiek",type:"number"},
-      {name:"DataUrodzenia",label:"Data urodzenia",type:"date"},
-      {name:"Adres",label:"Adres",type:"relation",resource:"adresses"},
-      {name:"PESEL",label:"PESEL",type:"text"},
+      {name:"Osoba",label:"Osoba",type:"relation",resource:"persons"},
+      {name:"Stanowisko",label:"Stanowisko (ID)",type:"number"},
       {name:"StawkaGodzinowa",label:"Stawka godzinowa",type:"number"},
       {name:"StawkaNadgodziny",label:"Stawka nadgodziny",type:"number"},
-      {name:"Premia",label:"Premia",type:"number"},
-      {name:"IdKonta",label:"Konto",type:"relation",resource:"accounts"}
+      {name:"Premia",label:"Premia",type:"number"}
     ]
   },
   reservations: {
@@ -300,7 +303,7 @@ const RESOURCES = {
     path: "/reservations",
     fields: [
       {name:"Pokoj",label:"Pokój",type:"relation",resource:"rooms"},
-      {name:"Klient",label:"Klient",type:"relation",resource:"clients"},
+      {name:"Osoba",label:"Klient",type:"relation",resource:"clients"},
       {name:"Start",label:"Początek",type:"date"},
       {name:"Finish",label:"Koniec",type:"date"},
       {name:"Oplata",label:"Opłacona",type:"checkbox"}
@@ -479,8 +482,24 @@ function relationLabel(resourceKey, id) {
   if (!record) return id ?? "";
 
   switch (resourceKey) {
-    case "clients":
+    case "persons":
       return `${record.Imie ?? ""} ${record.Nazwisko ?? ""}`.trim() || id;
+    case "clients": {
+      const personId = record.Osoba ?? id;
+      const person = (state.cache.get("persons") || [])
+        .find(item => String(item.id) === String(personId));
+      return person
+        ? `${person.Imie ?? ""} ${person.Nazwisko ?? ""}`.trim() || personId
+        : `Klient / osoba ${personId}`;
+    }
+    case "employees": {
+      const personId = record.Osoba ?? id;
+      const person = (state.cache.get("persons") || [])
+        .find(item => String(item.id) === String(personId));
+      return person
+        ? `${person.Imie ?? ""} ${person.Nazwisko ?? ""}`.trim() || personId
+        : `Pracownik / osoba ${personId}`;
+    }
     case "rooms":
       return `Pokój ${record.id ?? id}`;
     case "adresses":
@@ -518,10 +537,10 @@ function renderTable() {
   const resource = RESOURCES[resourceKey];
   const search = $("#searchInput").value.trim().toLocaleLowerCase("pl");
 
-  const columns = [
+  const columns = [...new Set([
     ...(resource.primaryKey ? [resource.primaryKey] : ["id"]),
     ...resource.fields.map(field => field.name)
-  ];
+  ])];
 
   const rows = state.rows.filter(row =>
     columns.some(column =>
@@ -566,14 +585,20 @@ function renderTable() {
   $("#emptyState").classList.toggle("hidden", rows.length !== 0);
 }
 
-async function loadRelations(resourceKey) {
+async function loadRelations(resourceKey, visited = new Set()) {
+  if (visited.has(resourceKey)) return;
+  visited.add(resourceKey);
+
   const dependencies = [...new Set(
     RESOURCES[resourceKey].fields
       .filter(field => field.type === "relation")
       .map(field => field.resource)
   )];
 
-  await Promise.all(dependencies.map(key => loadResource(key, true)));
+  await Promise.all(dependencies.map(async key => {
+    await loadResource(key, true);
+    await loadRelations(key, visited);
+  }));
 }
 
 function createField(field) {

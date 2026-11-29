@@ -53,7 +53,7 @@ pub struct AuthToken {
 pub async fn auth(State(state): State<AppState>, Json(payload): Json<AuthPayload>) -> Response {
     let account = sqlx::query_as::<_, api::accounts::Konto>(
         r#"
-        SELECT "id", "Login", "PassHash", "Email", "Permisje"
+        SELECT "id", "Osoba", "Login", "PassHash", "Email", "Permisje"
         FROM "Konto"
         WHERE "Login" = $1
         "#,
