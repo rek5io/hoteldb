@@ -192,3 +192,22 @@ INSERT INTO "Rezerwacja" ("id", "Pokoj", "Osoba", "Start", "Finish", "Oplata") V
 (14, 7, 4, '2026-08-15', '2026-08-22', TRUE),
 (15, 8, 5, '2026-11-10', '2026-11-15', FALSE);
 ALTER SEQUENCE "Rezerwacja_id_seq" RESTART WITH 16;
+
+INSERT INTO "RezerwacjaOsoba" ("Rezerwacja", "Osoba") VALUES
+(1, 4),
+(1, 5),
+(2, 6),
+(3, 7),
+(3, 8),
+(4, 9),
+(5, 1),
+(5, 2),
+(6, 3),
+(7, 4),
+(7, 5),
+(8, 6),
+(10, 7),
+(10, 8),
+(12, 9),
+(15, 10),
+(15, 1);

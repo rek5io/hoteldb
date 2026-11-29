@@ -132,8 +132,21 @@ CREATE TABLE "Rezerwacja" (
     CONSTRAINT "chk_Rezerwacja_Daty" CHECK ("Finish" > "Start")
 );
 
-CREATE OR REPLACE FUNCTION pokrycie_rezerwacji()
-RETURNS TRIGGER AS $$
+CREATE TABLE "RezerwacjaOsoba" (
+    "Rezerwacja" INTEGER NOT NULL,
+    "Osoba" INTEGER NOT NULL,
+
+    CONSTRAINT "pk_RezerwacjaOsoba"
+        PRIMARY KEY ("Rezerwacja", "Osoba"),
+    CONSTRAINT "fk_RezerwacjaOsoba_Rezerwacja" FOREIGN KEY ("Rezerwacja")
+        REFERENCES "Rezerwacja" ("id")
+        ON UPDATE NO ACTION ON DELETE NO ACTION,
+    CONSTRAINT "fk_RezerwacjaOsoba_Osoba" FOREIGN KEY ("Osoba")
+        REFERENCES "Osoba" ("id")
+        ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE FUNCTION pokrycie_rezerwacji() RETURNS TRIGGER AS $$
 BEGIN
     IF EXISTS (
         SELECT 1 FROM "Rezerwacja" WHERE
