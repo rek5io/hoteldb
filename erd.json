@@ -1,0 +1,1237 @@
+{
+  "tables": [
+    {
+      "id": "PoBtvS7G7a78OfWpH1lky",
+      "name": "AdresySlownik",
+      "x": -274.34088354594985,
+      "y": 400.71040536096336,
+      "locked": false,
+      "fields": [
+        {
+          "id": "_68tw8LW1NYq_TBsaj49Z",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "jQpEaaMxdzzVvUmTJP9oM",
+          "name": "Miejscowsc",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "6Dsql9Q5R1RyqeKnjgDc5",
+          "name": "Ulica",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "uzGBqHnNbMosfR8DjmNbw",
+          "name": "KodPocztowy",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false,
+      "width": 352
+    },
+    {
+      "id": "lAihE8Ouu67cW1l_Kr4il",
+      "name": "Hotele",
+      "x": -1940.2675855036573,
+      "y": 27.429068682449156,
+      "locked": false,
+      "fields": [
+        {
+          "id": "at9rhWf2NfCUKm0Tjm_UO",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "givVebVA1g36MTcByrVuZ",
+          "name": "Adres",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false,
+      "width": 286
+    },
+    {
+      "id": "2c7f05fc230d44d496d73",
+      "name": "StalePrzeceny",
+      "x": -86,
+      "y": -349,
+      "locked": false,
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false,
+      "fields": [
+        {
+          "id": "64dc4cda88e441aa9fccf",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "e794b4e966554f09abd2e",
+          "name": "Typ",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "ad030cd3c73544f6a3092",
+          "name": "LiczbaDob",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "ba214de69f8e43ca931c9",
+          "name": "PoziomZnizki",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ]
+    },
+    {
+      "id": "G2YyhIEoyB_KyHLzFt6C2",
+      "name": "PrzecenyOkazjonalne",
+      "x": 96.81188192028804,
+      "y": 116.3250444346082,
+      "locked": false,
+      "fields": [
+        {
+          "id": "SKrBiYJsxqMuDMe2_Jz63",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "Hx5kWl7i1ShbkYxln1QbU",
+          "name": "Typ",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "NNgasNMqMb37OqN3VXF6C",
+          "name": "LiczbaDob",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "csUP2ANwxQ5M-ItFoQy1K",
+          "name": "PoziomZnizki",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false
+    },
+    {
+      "id": "7LdyXgSVmnjg4nnKrGW8p",
+      "name": "TypyPokoi",
+      "x": -631.8133000875922,
+      "y": -173.02618670668892,
+      "locked": false,
+      "fields": [
+        {
+          "id": "yftSsYORLRsX2S4w8pm2b",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "KrJ6mndakpCn5UxVnMxF4",
+          "name": "Typ",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "l06ugbvvodM80YiUnnM4M",
+          "name": "StalaPrzecena",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "N8dfl399_YsZ5qVGVJ4CY",
+          "name": "PrzecenaOkazjonalna",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false,
+      "width": 300
+    },
+    {
+      "id": "lBrDkCIjFIqzQOctZVfgu",
+      "name": "Pokoje",
+      "x": -1450.532967340591,
+      "y": -201.3122396504914,
+      "locked": false,
+      "fields": [
+        {
+          "id": "nz77m8IVwYnvaUx8DK2O9",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "M-MLieH7W4NmbPCgyYnaZ",
+          "name": "Typ",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "8Q343hfJv29MSEUmNuhfs",
+          "name": "Hotel",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "EM7LEw5nF7imrhfxdaVrj",
+          "name": "CenaZaNoc",
+          "type": "DOUBLE PRECISION",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false
+    },
+    {
+      "id": "Mn0cblpPABgHXmqnHlHih",
+      "name": "UlgiZwWieku",
+      "x": -1431.8976370473122,
+      "y": 797.0777873571838,
+      "locked": false,
+      "fields": [
+        {
+          "id": "nufs2xaFANgeXgscqAEz4",
+          "name": "Wiek",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "c0_sDz4nnvQ0_7XaFg1cc",
+          "name": "PoziomUlgi",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false
+    },
+    {
+      "id": "pikDulYqfQLCUgzHmU6-n",
+      "name": "Permisje",
+      "x": -112.6041959748527,
+      "y": 946.2360559082767,
+      "locked": false,
+      "fields": [
+        {
+          "id": "7a_wV6PmTbxluI4aNU3F0",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "C5R9tIGVecXqeLKBtorLx",
+          "name": "Klient",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "OrASwgb1dpDAlP4opDJAE",
+          "name": "Pracownik",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "ZauRM2JYZ6CPaHBRREvU7",
+          "name": "ObslugaTechniczna",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "fLSStocGGGq7wChxj-4zC",
+          "name": "Administacja",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false
+    },
+    {
+      "id": "da19ce701d1c4487a5321",
+      "name": "Osoba",
+      "x": -2177.354876620753,
+      "y": 159.24467081398188,
+      "locked": true,
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false,
+      "fields": [
+        {
+          "id": "88565ed88c2d447c8755b",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "cddd107a93f744099a15b",
+          "name": "Imie",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "fc091d7973fa41b8b42f1",
+          "name": "Nazwisko",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "7132bf4a064c4b1cad4f3",
+          "name": "PESEL",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 11
+        },
+        {
+          "id": "37f87ee3f0bc470493e58",
+          "name": "DataUrodzenia",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "611718e3f02e4e6488699",
+          "name": "Adres",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ]
+    },
+    {
+      "id": "MYsPOWvp4sZIMF7s6sn17",
+      "name": "Klient",
+      "x": -2051.960789906136,
+      "y": -165.9858768384629,
+      "locked": false,
+      "fields": [
+        {
+          "id": "d2f254d6cf304b298795a",
+          "name": "Osoba",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false,
+      "width": 284
+    },
+    {
+      "id": "trUNVdrE9k-J-AV96moOz",
+      "name": "Pracownik",
+      "x": -1872.5171889869407,
+      "y": 456.5258313274372,
+      "locked": false,
+      "fields": [
+        {
+          "id": "ce33cfd7864041c3880ea",
+          "name": "Osoba",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "0koRzcyHQBPqGWiyPYsGu",
+          "name": "Stanowisko",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "Fd1OclkKbgUKua2No9xFB",
+          "name": "StawkaGodzinowa",
+          "type": "DOUBLE PRECISION",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "7m25cm2ldZfatM2GP_WZW",
+          "name": "StawkaNadgodziny",
+          "type": "DOUBLE PRECISION",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "Huimn4A9oI6CWmS9uMlkG",
+          "name": "Premia",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false,
+      "width": 277
+    },
+    {
+      "id": "DtC2ZD-OQtXMZsMEL3IJW",
+      "name": "Konto",
+      "x": -651.4267029429135,
+      "y": 958.7896078489907,
+      "locked": false,
+      "fields": [
+        {
+          "id": "iLYNV4aspNCKmfZIA-cj9",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "6ae49c42ff0e46099b4e4",
+          "name": "Osoba",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "pn16J3dDNAoB1IaUVB0iP",
+          "name": "Login",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "hmRfvvmK_8jZ6MPjN2eIr",
+          "name": "PassHash",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "gFe1hcnZgranFD60rUQXV",
+          "name": "Email",
+          "type": "VARCHAR",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": true,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": 255
+        },
+        {
+          "id": "AHhl1lcWnR9YMbO7wYpIn",
+          "name": "Permisje",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false,
+      "width": 294
+    },
+    {
+      "id": "4DaRqYE7kb_UBYSVoy9Bn",
+      "name": "Rezerwacja",
+      "x": -1720.0522416649337,
+      "y": -401.94836366991507,
+      "locked": false,
+      "fields": [
+        {
+          "id": "VBDPNs450rvckhaCnf2-o",
+          "name": "id",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": true,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "i4YrLC6mGx9bUKdpXTYWr",
+          "name": "Pokoj",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "c76b9f4b288b461d83db9",
+          "name": "Osoba",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "xKCx1HVTxMfUehYhElL2-",
+          "name": "Start",
+          "type": "DATE",
+          "default": "",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "e9b6df2a2dd840549b1b3",
+          "name": "Finish",
+          "type": "DATE",
+          "default": "",
+          "check": "Finish > Start",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "aa526a4f9fa54d85a852d",
+          "name": "Oplata",
+          "type": "BOOLEAN",
+          "default": "FALSE",
+          "check": "",
+          "primary": false,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ],
+      "comment": "CHECK: Finish > Start. Trigger trigger_pokrycie_rezerwacji: blokuje nakładające się rezerwacje tego samego pokoju przy INSERT/UPDATE.",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false
+    },
+    {
+      "id": "9556c7ca946246229e57aa",
+      "name": "RezerwacjaOsoba",
+      "x": -663.073178755915,
+      "y": 185.59224484643067,
+      "locked": false,
+      "comment": "Tabela łącząca Rezerwacja i Osoba (relacja N:N). PK złożony: (Rezerwacja, Osoba); oba pola są FK.",
+      "indices": [],
+      "uniqueConstraints": [],
+      "color": "#175e7a",
+      "collapsed": false,
+      "fields": [
+        {
+          "id": "06c34175d89549da9f44df",
+          "name": "Rezerwacja",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        },
+        {
+          "id": "dd9e1ceb7435497f8023dc",
+          "name": "Osoba",
+          "type": "INTEGER",
+          "default": "",
+          "check": "",
+          "primary": true,
+          "unique": false,
+          "unsigned": false,
+          "notNull": true,
+          "increment": false,
+          "comment": "",
+          "size": ""
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "startTableId": "lAihE8Ouu67cW1l_Kr4il",
+      "startFieldId": "givVebVA1g36MTcByrVuZ",
+      "endTableId": "PoBtvS7G7a78OfWpH1lky",
+      "endFieldId": "_68tw8LW1NYq_TBsaj49Z",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "givVebVA1g36MTcByrVuZ",
+          "endFieldId": "_68tw8LW1NYq_TBsaj49Z"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Hotele_Adres_Adresy_slownik",
+      "color": "#808080",
+      "id": "0b56ed087f9a4078a72f3"
+    },
+    {
+      "startTableId": "7LdyXgSVmnjg4nnKrGW8p",
+      "startFieldId": "l06ugbvvodM80YiUnnM4M",
+      "endTableId": "2c7f05fc230d44d496d73",
+      "endFieldId": "64dc4cda88e441aa9fccf",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "l06ugbvvodM80YiUnnM4M",
+          "endFieldId": "64dc4cda88e441aa9fccf"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_TypyPokoi_StalaPrzecena_StalePrzeceny",
+      "color": "#808080",
+      "id": "6c49a1ceeeae4ae7a191f"
+    },
+    {
+      "startTableId": "7LdyXgSVmnjg4nnKrGW8p",
+      "startFieldId": "N8dfl399_YsZ5qVGVJ4CY",
+      "endTableId": "G2YyhIEoyB_KyHLzFt6C2",
+      "endFieldId": "SKrBiYJsxqMuDMe2_Jz63",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "N8dfl399_YsZ5qVGVJ4CY",
+          "endFieldId": "SKrBiYJsxqMuDMe2_Jz63"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_TypyPokoi_PrzecenaOkazjonalna_PrzecenyOkazjonalne",
+      "color": "#808080",
+      "id": "5e205105375d4b6ea07d9"
+    },
+    {
+      "startTableId": "lBrDkCIjFIqzQOctZVfgu",
+      "startFieldId": "M-MLieH7W4NmbPCgyYnaZ",
+      "endTableId": "7LdyXgSVmnjg4nnKrGW8p",
+      "endFieldId": "yftSsYORLRsX2S4w8pm2b",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "M-MLieH7W4NmbPCgyYnaZ",
+          "endFieldId": "yftSsYORLRsX2S4w8pm2b"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Pokoje_id_TypyPokoi",
+      "color": "#808080",
+      "id": "056a7c6ee00c4653ab49f"
+    },
+    {
+      "startTableId": "lBrDkCIjFIqzQOctZVfgu",
+      "startFieldId": "8Q343hfJv29MSEUmNuhfs",
+      "endTableId": "lAihE8Ouu67cW1l_Kr4il",
+      "endFieldId": "at9rhWf2NfCUKm0Tjm_UO",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "8Q343hfJv29MSEUmNuhfs",
+          "endFieldId": "at9rhWf2NfCUKm0Tjm_UO"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Pokoje_Hotel_Hotele",
+      "color": "#808080",
+      "id": "c7a82b15fe4241ca856a6"
+    },
+    {
+      "startTableId": "da19ce701d1c4487a5321",
+      "startFieldId": "611718e3f02e4e6488699",
+      "endTableId": "PoBtvS7G7a78OfWpH1lky",
+      "endFieldId": "_68tw8LW1NYq_TBsaj49Z",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "611718e3f02e4e6488699",
+          "endFieldId": "_68tw8LW1NYq_TBsaj49Z"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Osoba_Adres",
+      "color": "#808080",
+      "id": "2b45bbf2fa5a49ebaaeef"
+    },
+    {
+      "startTableId": "MYsPOWvp4sZIMF7s6sn17",
+      "startFieldId": "d2f254d6cf304b298795a",
+      "endTableId": "da19ce701d1c4487a5321",
+      "endFieldId": "88565ed88c2d447c8755b",
+      "cardinality": "one_to_one",
+      "fields": [
+        {
+          "startFieldId": "d2f254d6cf304b298795a",
+          "endFieldId": "88565ed88c2d447c8755b"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Klient_Osoba",
+      "color": "#808080",
+      "id": "95a428eb311e4baea29f5"
+    },
+    {
+      "startTableId": "trUNVdrE9k-J-AV96moOz",
+      "startFieldId": "ce33cfd7864041c3880ea",
+      "endTableId": "da19ce701d1c4487a5321",
+      "endFieldId": "88565ed88c2d447c8755b",
+      "cardinality": "one_to_one",
+      "fields": [
+        {
+          "startFieldId": "ce33cfd7864041c3880ea",
+          "endFieldId": "88565ed88c2d447c8755b"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Pracownik_Osoba",
+      "color": "#808080",
+      "id": "3e26b4d4bc5b454aad718"
+    },
+    {
+      "startTableId": "DtC2ZD-OQtXMZsMEL3IJW",
+      "startFieldId": "6ae49c42ff0e46099b4e4",
+      "endTableId": "da19ce701d1c4487a5321",
+      "endFieldId": "88565ed88c2d447c8755b",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "6ae49c42ff0e46099b4e4",
+          "endFieldId": "88565ed88c2d447c8755b"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Konto_Osoba",
+      "color": "#808080",
+      "id": "3b6ddf371ac341a4894f7"
+    },
+    {
+      "startTableId": "DtC2ZD-OQtXMZsMEL3IJW",
+      "startFieldId": "AHhl1lcWnR9YMbO7wYpIn",
+      "endTableId": "pikDulYqfQLCUgzHmU6-n",
+      "endFieldId": "7a_wV6PmTbxluI4aNU3F0",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "AHhl1lcWnR9YMbO7wYpIn",
+          "endFieldId": "7a_wV6PmTbxluI4aNU3F0"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Konto_Permisje",
+      "color": "#808080",
+      "id": "5cf938b78ae445ad94175"
+    },
+    {
+      "startTableId": "4DaRqYE7kb_UBYSVoy9Bn",
+      "startFieldId": "i4YrLC6mGx9bUKdpXTYWr",
+      "endTableId": "lBrDkCIjFIqzQOctZVfgu",
+      "endFieldId": "nz77m8IVwYnvaUx8DK2O9",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "i4YrLC6mGx9bUKdpXTYWr",
+          "endFieldId": "nz77m8IVwYnvaUx8DK2O9"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Rezerwacja_Pokoj",
+      "color": "#808080",
+      "id": "f4e56e8b62af421198b7d"
+    },
+    {
+      "startTableId": "4DaRqYE7kb_UBYSVoy9Bn",
+      "startFieldId": "c76b9f4b288b461d83db9",
+      "endTableId": "MYsPOWvp4sZIMF7s6sn17",
+      "endFieldId": "d2f254d6cf304b298795a",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "c76b9f4b288b461d83db9",
+          "endFieldId": "d2f254d6cf304b298795a"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_Rezerwacja_Osoba",
+      "color": "#808080",
+      "id": "1324fee5edc44b43a4fd6f"
+    },
+    {
+      "startTableId": "9556c7ca946246229e57aa",
+      "startFieldId": "06c34175d89549da9f44df",
+      "endTableId": "4DaRqYE7kb_UBYSVoy9Bn",
+      "endFieldId": "VBDPNs450rvckhaCnf2-o",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "06c34175d89549da9f44df",
+          "endFieldId": "VBDPNs450rvckhaCnf2-o"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_RezerwacjaOsoba_Rezerwacja",
+      "color": "#808080",
+      "id": "0504d81012434b10850364"
+    },
+    {
+      "startTableId": "9556c7ca946246229e57aa",
+      "startFieldId": "dd9e1ceb7435497f8023dc",
+      "endTableId": "da19ce701d1c4487a5321",
+      "endFieldId": "88565ed88c2d447c8755b",
+      "cardinality": "many_to_one",
+      "fields": [
+        {
+          "startFieldId": "dd9e1ceb7435497f8023dc",
+          "endFieldId": "88565ed88c2d447c8755b"
+        }
+      ],
+      "updateConstraint": "No action",
+      "deleteConstraint": "No action",
+      "name": "fk_RezerwacjaOsoba_Osoba",
+      "color": "#808080",
+      "id": "d8efa669752c496896bf35"
+    }
+  ],
+  "notes": [],
+  "subjectAreas": [],
+  "views": [],
+  "database": "postgresql",
+  "types": [],
+  "enums": [],
+  "title": "Untitled Diagram"
+}
