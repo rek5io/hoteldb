@@ -40,10 +40,10 @@ impl Permissions {
     };
 
     pub const CLIENT: Permissions = Permissions {
-        client: 0,
-        employee: 1,
+        client: 1,
+        employee: 0,
         tech_support: 0,
-        admin: 1,
+        admin: 0,
     };
 
     pub fn into_db_permission(self) -> CreatePermisje {
