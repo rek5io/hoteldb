@@ -319,6 +319,14 @@ const RESOURCES = {
       {name:"Rezerwacja",label:"Rezerwacja",type:"relation",resource:"reservations"},
       {name:"Osoba",label:"Osoba",type:"relation",resource:"persons"}
     ]
+  },
+  events: {
+      title: "Zdarzenia",
+      path: "/db/events",
+      primaryKey: "Id",
+      fields: [
+          {name:"Dane",label:"Dane zdarzenia",type:"text"}
+      ]
   }
 };
 

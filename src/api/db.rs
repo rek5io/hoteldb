@@ -29,6 +29,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         .nest("/employees", employees::router())
         .nest("/reservations", reservations::router())
         .nest("/reservation-people", reservation_people::router())
+        .nest("/events", events::router())
         .layer(middleware::from_fn_with_state(
             state.clone(),
             crate::auth::admin_layer,
@@ -1668,6 +1669,122 @@ pub mod reservation_people {
         Path((rezerwacja, osoba)): Path<(i32, i32)>,
     ) -> Result<Json<RezerwacjaOsoba>, StatusCode> {
         let item = delete_table(&state.pool, rezerwacja, osoba)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+
+        Ok(Json(item))
+    }
+}
+
+pub mod events {
+    use super::*;
+
+    #[derive(Debug, Serialize, Deserialize, FromRow)]
+    pub struct Zdarzenie {
+        pub Id: i64,
+        pub Dane: String,
+    }
+
+    #[derive(Debug, Serialize, Deserialize)]
+    pub struct CreateZdarzenie {
+        pub Dane: String,
+    }
+
+    pub fn router() -> Router<AppState> {
+        Router::new()
+            .route("/", get(get_all).post(create))
+            .route("/{id}", get(get_one).delete(delete))
+    }
+
+    pub async fn load_all(pool: &PgPool) -> Result<Vec<Zdarzenie>, sqlx::Error> {
+        sqlx::query_as::<_, Zdarzenie>(
+            r#"
+            SELECT "Id", "Dane"
+            FROM "Zdarzenie"
+            ORDER BY "Id"
+            "#,
+        )
+        .fetch_all(pool)
+        .await
+    }
+
+    pub async fn load_one(pool: &PgPool, id: i64) -> Result<Zdarzenie, sqlx::Error> {
+        sqlx::query_as::<_, Zdarzenie>(
+            r#"
+            SELECT "Id", "Dane"
+            FROM "Zdarzenie"
+            WHERE "Id" = $1
+            "#,
+        )
+        .bind(id)
+        .fetch_one(pool)
+        .await
+    }
+
+    pub async fn create_table(
+        pool: &PgPool,
+        table: CreateZdarzenie,
+    ) -> Result<Zdarzenie, sqlx::Error> {
+        sqlx::query_as::<_, Zdarzenie>(
+            r#"
+            INSERT INTO "Zdarzenie" ("Dane")
+            VALUES ($1)
+            RETURNING "Id", "Dane"
+            "#,
+        )
+        .bind(table.Dane)
+        .fetch_one(pool)
+        .await
+    }
+
+    pub async fn delete_table(pool: &PgPool, id: i64) -> Result<Zdarzenie, sqlx::Error> {
+        sqlx::query_as::<_, Zdarzenie>(
+            r#"
+            DELETE FROM "Zdarzenie"
+            WHERE "Id" = $1
+            RETURNING "Id", "Dane"
+            "#,
+        )
+        .bind(id)
+        .fetch_one(pool)
+        .await
+    }
+
+    async fn get_all(State(state): State<AppState>) -> Result<Json<Vec<Zdarzenie>>, StatusCode> {
+        let items = load_all(&state.pool)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+        Ok(Json(items))
+    }
+
+    async fn get_one(
+        State(state): State<AppState>,
+        Path(id): Path<i64>,
+    ) -> Result<Json<Zdarzenie>, StatusCode> {
+        let item = load_one(&state.pool, id)
+            .await
+            .map_err(|_| StatusCode::NOT_FOUND)?;
+
+        Ok(Json(item))
+    }
+
+    async fn create(
+        State(state): State<AppState>,
+        Json(payload): Json<CreateZdarzenie>,
+    ) -> Result<(StatusCode, Json<Zdarzenie>), StatusCode> {
+        let item = create_table(&state.pool, payload)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+        Ok((StatusCode::CREATED, Json(item)))
+    }
+
+    async fn delete(
+        State(state): State<AppState>,
+        Path(id): Path<i64>,
+    ) -> Result<Json<Zdarzenie>, StatusCode> {
+        let item = delete_table(&state.pool, id)
             .await
             .map_err(|_| StatusCode::NOT_FOUND)?;
 
