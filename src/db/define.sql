@@ -173,37 +173,30 @@ CREATE TRIGGER trigger_pokrycie_rezerwacji BEFORE INSERT OR UPDATE ON "Rezerwacj
 FOR EACH ROW EXECUTE FUNCTION pokrycie_rezerwacji();
 
 
-CREATE OR REPLACE FUNCTION rejestruj_zdarzenie() RETURNS TRIGGER AS $$
+CREATE FUNCTION rejestruj_zdarzenie() RETURNS TRIGGER AS $$
 DECLARE
+    stary_stan JSONB := NULL;
+    nowy_stan JSONB := NULL;
     dane JSONB;
 BEGIN
+    IF TG_OP = 'INSERT' THEN
+        nowy_stan := to_jsonb(NEW);
+    ELSIF TG_OP = 'UPDATE' THEN
+        stary_stan := to_jsonb(OLD);
+        nowy_stan := to_jsonb(NEW);
+    ELSIF TG_OP = 'DELETE' THEN
+        stary_stan := to_jsonb(OLD);
+    END IF;
+
     dane := jsonb_build_object(
         'Tabela', TG_TABLE_NAME,
         'Operacja', TG_OP,
-        'Czas', CURRENT_TIMESTAMP
+        'Czas', CURRENT_TIMESTAMP,
+        'StaryStan', stary_stan,
+        'NowyStan', nowy_stan
     );
 
-    IF TG_OP = 'INSERT' THEN
-        dane := dane || jsonb_build_object(
-            'StaryStan', NULL,
-            'NowyStan', to_jsonb(NEW)
-        );
-
-    ELSIF TG_OP = 'UPDATE' THEN
-        dane := dane || jsonb_build_object(
-            'StaryStan', to_jsonb(OLD),
-            'NowyStan', to_jsonb(NEW)
-        );
-
-    ELSIF TG_OP = 'DELETE' THEN
-        dane := dane || jsonb_build_object(
-            'StaryStan', to_jsonb(OLD),
-            'NowyStan', NULL
-        );
-    END IF;
-
-    INSERT INTO "Zdarzenie" ("Dane")
-    VALUES (dane::TEXT);
+    INSERT INTO "Zdarzenie" ("Dane") VALUES (dane::TEXT);
 
     IF TG_OP = 'DELETE' THEN
         RETURN OLD;
@@ -219,17 +212,15 @@ DECLARE
     tabela RECORD;
 BEGIN
     FOR tabela IN
-        SELECT tablename
-        FROM pg_tables
-        WHERE schemaname = 'public'
-          AND tablename <> 'Zdarzenie'
+        SELECT tablename FROM pg_tables
+        WHERE schemaname = 'public' AND tablename <> 'Zdarzenie'
     LOOP
         EXECUTE format(
             'CREATE TRIGGER trigger_rejestruj_zdarzenie
              AFTER INSERT OR UPDATE OR DELETE ON public.%I
              FOR EACH ROW
              EXECUTE FUNCTION rejestruj_zdarzenie()',
-            tabela.tablename
+             tabela.tablename
         );
     END LOOP;
 END;
