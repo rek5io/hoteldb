@@ -1,19 +1,19 @@
 INSERT INTO "AdresySlownik" ("id", "Miejscowsc", "Ulica", "KodPocztowy") VALUES
-(1, 'Warszawa', 'Marszałkowska 10/12', '00100'),
-(2, 'Warszawa', 'Aleje Jerozolimskie 45', '00692'),
-(3, 'Kraków', 'Floriańska 12', '31021'),
-(4, 'Kraków', 'Grodzka 8', '31006'),
-(5, 'Gdańsk', 'Długa 34', '80831'),
-(6, 'Gdańsk', 'Grunwaldzka 102', '80244'),
-(7, 'Wrocław', 'Rynek 15', '50101'),
-(8, 'Wrocław', 'Świdnicka 4', '50068'),
-(9, 'Poznań', 'Półwiejska 20', '61888'),
-(10, 'Poznań', 'Święty Marcin 55', '61806'),
-(11, 'Zakopane', 'Krupówki 1', '34500'),
-(12, 'Sopot', 'Bohaterów Monte Cassino 22', '81759'),
-(13, 'Katowice', 'Stawowa 5', '40095'),
-(14, 'Łódź', 'Piotrkowska 104', '90004'),
-(15, 'Szczecin', 'Wojska Polskiego 18', '70470');
+(1, 'Warszawa', 'Marszałkowska 10/12', '00-100'),
+(2, 'Warszawa', 'Aleje Jerozolimskie 45', '00-692'),
+(3, 'Kraków', 'Floriańska 12', '31-021'),
+(4, 'Kraków', 'Grodzka 8', '31-006'),
+(5, 'Gdańsk', 'Długa 34', '80-831'),
+(6, 'Gdańsk', 'Grunwaldzka 102', '80-244'),
+(7, 'Wrocław', 'Rynek 15', '50-101'),
+(8, 'Wrocław', 'Świdnicka 4', '50-068'),
+(9, 'Poznań', 'Półwiejska 20', '61-888'),
+(10, 'Poznań', 'Święty Marcin 55', '61-806'),
+(11, 'Zakopane', 'Krupówki 1', '34-500'),
+(12, 'Sopot', 'Bohaterów Monte Cassino 22', '81-759'),
+(13, 'Katowice', 'Stawowa 5', '40-095'),
+(14, 'Łódź', 'Piotrkowska 104', '90-004'),
+(15, 'Szczecin', 'Wojska Polskiego 18', '70-470');
 ALTER SEQUENCE "AdresySlownik_id_seq" RESTART WITH 16;
 
 

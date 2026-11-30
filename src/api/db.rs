@@ -67,31 +67,12 @@ pub mod adresses {
     where
         E: sqlx::Executor<'e, Database = sqlx::Postgres>,
     {
-        sqlx::query_as::<_, Adress>(
-            r#"
-            WITH found AS (
-                SELECT id, "Miejscowsc", "Ulica", "KodPocztowy" FROM "AdresySlownik"
-                WHERE "Miejscowsc" = $1 AND "Ulica" = $2 AND "KodPocztowy" = $3
-                ORDER BY id
-                LIMIT 1
-            ),
-            inserted AS (
-                INSERT INTO "AdresySlownik" ("Miejscowsc", "Ulica", "KodPocztowy")
-                SELECT $1, $2, $3
-                WHERE NOT EXISTS (SELECT 1 FROM found)
-                RETURNING id, "Miejscowsc", "Ulica", "KodPocztowy"
-            )
-            SELECT * FROM found
-            UNION ALL
-            SELECT * FROM inserted
-            LIMIT 1
-            "#,
-        )
-        .bind(address.Miejscowsc)
-        .bind(address.Ulica)
-        .bind(address.KodPocztowy)
-        .fetch_one(executor)
-        .await
+        sqlx::query_as::<_, Adress>(r#"SELECT * FROM znajdz_albo_dodaj_adres($1, $2, $3)"#)
+            .bind(address.Miejscowsc)
+            .bind(address.Ulica)
+            .bind(address.KodPocztowy)
+            .fetch_one(executor)
+            .await
     }
 
     pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Adress, sqlx::Error> {

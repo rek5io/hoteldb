@@ -2,7 +2,7 @@ CREATE TABLE "AdresySlownik" (
     "id" SERIAL PRIMARY KEY,
     "Miejscowsc" VARCHAR(255) NOT NULL,
     "Ulica" VARCHAR(255) NOT NULL,
-    "KodPocztowy" VARCHAR(255) NOT NULL
+    "KodPocztowy" VARCHAR(6) NOT NULL CHECK ("KodPocztowy" ~ '^[0-9]{2}-[0-9]{3}$')
 );
 
 CREATE TABLE "Hotele" (
@@ -32,6 +32,7 @@ CREATE TABLE "TypyPokoi" (
     "Typ" VARCHAR(255) NOT NULL,
     "StalaPrzecena" INTEGER NOT NULL,
     "PrzecenaOkazjonalna" INTEGER NOT NULL,
+
     CONSTRAINT "fk_TypyPokoi_StalaPrzecena_StalePrzeceny" FOREIGN KEY ("StalaPrzecena")
         REFERENCES "StalePrzeceny" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
@@ -45,6 +46,7 @@ CREATE TABLE "Pokoje" (
     "Typ" INTEGER NOT NULL,
     "Hotel" INTEGER NOT NULL,
     "CenaZaNoc" DOUBLE PRECISION NOT NULL,
+
     CONSTRAINT "fk_Pokoje_id_TypyPokoi" FOREIGN KEY ("Typ")
         REFERENCES "TypyPokoi" ("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION,
@@ -173,7 +175,38 @@ CREATE TRIGGER trigger_pokrycie_rezerwacji BEFORE INSERT OR UPDATE ON "Rezerwacj
 FOR EACH ROW EXECUTE FUNCTION pokrycie_rezerwacji();
 
 
-CREATE FUNCTION rejestruj_zdarzenie() RETURNS TRIGGER AS $$
+CREATE FUNCTION znajdz_albo_dodaj_adres(
+    p_miejscowosc VARCHAR,
+    p_ulica VARCHAR,
+    p_kod_pocztowy VARCHAR
+)
+RETURNS "AdresySlownik"
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_address "AdresySlownik"%ROWTYPE;
+BEGIN
+    SELECT * INTO v_address FROM "AdresySlownik"
+    WHERE "Miejscowsc" = p_miejscowosc AND "Ulica" = p_ulica AND "KodPocztowy" = p_kod_pocztowy
+    ORDER BY id
+    LIMIT 1;
+
+    IF FOUND THEN
+        RETURN v_address;
+    END IF;
+
+    INSERT INTO "AdresySlownik" ("Miejscowsc", "Ulica","KodPocztowy")
+    VALUES (p_miejscowosc, p_ulica, p_kod_pocztowy)
+    RETURNING * INTO v_address;
+
+    RETURN v_address;
+END;
+$$;
+
+
+CREATE FUNCTION rejestruj_zdarzenie() RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
 DECLARE
     stary_stan JSONB := NULL;
     nowy_stan JSONB := NULL;
@@ -204,8 +237,7 @@ BEGIN
 
     RETURN NEW;
 END;
-$$ LANGUAGE plpgsql;
-
+$$;
 
 DO $$
 DECLARE
