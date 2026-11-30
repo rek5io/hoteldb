@@ -1,8 +1,8 @@
 use std::{sync::Arc, time::Duration};
 
 use axum::{
-    Router, middleware,
-    routing::{any, get, post},
+    Router,
+    routing::{any, get},
 };
 use clap::{Arg, ArgAction, Command};
 use hoteldb::*;
@@ -91,16 +91,7 @@ fn main() {
                 }
             });
 
-            let api_v1: Router<AppState> = Router::new()
-                .route("/test", get(test))
-                .merge(
-                    Router::new()
-                        .route("/dump", get(dump))
-                        .layer(middleware::from_fn_with_state(state.clone(), admin_layer)),
-                )
-                .route("/login", post(log_in))
-                .route("/logout", post(log_out))
-                .merge(api::router(state.clone()));
+            let api_v1: Router<AppState> = api::router(state.clone());
 
             let router = Router::new()
                 .nest("/api", Router::new().nest("/v1", api_v1))

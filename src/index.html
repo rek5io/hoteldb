@@ -178,8 +178,8 @@ small.hint{color:var(--muted);display:block;margin-top:12px;line-height:1.5}
 
 const CONFIG = {
   API_BASE: "/api/v1",
-  AUTH_PATH: "/login",
-  LOGOUT_PATH: "/logout",
+  AUTH_PATH: "/front/login",
+  LOGOUT_PATH: "/front/logout",
   TOKEN_HEADER: "Authorization",
   TOKEN_PREFIX: "Bearer "
 };
@@ -187,7 +187,7 @@ const CONFIG = {
 const RESOURCES = {
   adresses: {
     title: "Adresy",
-    path: "/adresses",
+    path: "/db/adresses",
     fields: [
       {name:"Miejscowsc",label:"Miejscowość",type:"text"},
       {name:"Ulica",label:"Ulica",type:"text"},
@@ -196,14 +196,14 @@ const RESOURCES = {
   },
   hotels: {
     title: "Hotele",
-    path: "/hotels",
+    path: "/db/hotels",
     fields: [
       {name:"Adres",label:"Adres",type:"relation",resource:"adresses"}
     ]
   },
   fixedDiscounts: {
     title: "Stałe zniżki",
-    path: "/discounts/fixed",
+    path: "/db/discounts/fixed",
     fields: [
       {name:"Typ",label:"Typ",type:"text"},
       {name:"LiczbaDob",label:"Liczba dób",type:"number"},
@@ -212,7 +212,7 @@ const RESOURCES = {
   },
   occasionalDiscounts: {
     title: "Zniżki okazjonalne",
-    path: "/discounts/occasional",
+    path: "/db/discounts/occasional",
     deletePath: id => `/discounts/occasional/delete/${encodeURIComponent(id)}`,
     fields: [
       {name:"Typ",label:"Typ",type:"text"},
@@ -222,7 +222,7 @@ const RESOURCES = {
   },
   roomTypes: {
     title: "Typy pokoi",
-    path: "/rooms/types",
+    path: "/db/rooms/types",
     fields: [
       {name:"Typ",label:"Typ",type:"text"},
       {name:"StalaPrzecena",label:"Stała zniżka",type:"relation",resource:"fixedDiscounts"},
@@ -231,7 +231,7 @@ const RESOURCES = {
   },
   rooms: {
     title: "Pokoje",
-    path: "/rooms",
+    path: "/db/rooms",
     fields: [
       {name:"Typ",label:"Typ pokoju",type:"relation",resource:"roomTypes"},
       {name:"Hotel",label:"Hotel",type:"relation",resource:"hotels"},
@@ -240,7 +240,7 @@ const RESOURCES = {
   },
   ageDiscounts: {
     title: "Zniżki wiekowe",
-    path: "/age_discounts",
+    path: "/db/age_discounts",
     primaryKey: "Wiek",
     fields: [
       {name:"Wiek",label:"Wiek",type:"number"},
@@ -249,7 +249,7 @@ const RESOURCES = {
   },
   permissions: {
     title: "Uprawnienia",
-    path: "/permissions",
+    path: "/db/permissions",
     fields: [
       {name:"Klient",label:"Klient (0/1)",type:"number"},
       {name:"Pracownik",label:"Pracownik (0/1)",type:"number"},
@@ -259,7 +259,7 @@ const RESOURCES = {
   },
   persons: {
     title: "Osoby",
-    path: "/persons",
+    path: "/db/persons",
     fields: [
       {name:"Imie",label:"Imię",type:"text"},
       {name:"Nazwisko",label:"Nazwisko",type:"text"},
@@ -270,7 +270,7 @@ const RESOURCES = {
   },
   accounts: {
     title: "Konta",
-    path: "/accounts",
+    path: "/db/accounts",
     fields: [
       {name:"Osoba",label:"Osoba",type:"relation",resource:"persons"},
       {name:"Login",label:"Login",type:"text"},
@@ -281,7 +281,7 @@ const RESOURCES = {
   },
   clients: {
     title: "Klienci",
-    path: "/clients",
+    path: "/db/clients",
     primaryKey: "Osoba",
     fields: [
       {name:"Osoba",label:"Osoba",type:"relation",resource:"persons"}
@@ -289,7 +289,7 @@ const RESOURCES = {
   },
   employees: {
     title: "Pracownicy",
-    path: "/employees",
+    path: "/db/employees",
     primaryKey: "Osoba",
     fields: [
       {name:"Osoba",label:"Osoba",type:"relation",resource:"persons"},
@@ -301,7 +301,7 @@ const RESOURCES = {
   },
   reservations: {
     title: "Rezerwacje",
-    path: "/reservations",
+    path: "/db/reservations",
     fields: [
       {name:"Pokoj",label:"Pokój",type:"relation",resource:"rooms"},
       {name:"Osoba",label:"Klient",type:"relation",resource:"clients"},
@@ -312,9 +312,9 @@ const RESOURCES = {
   },
   reservationPeople: {
     title: "Osoby przypisane do rezerwacji",
-    path: "/reservation-people",
+    path: "/db/reservation-people",
     primaryKeys: ["Rezerwacja", "Osoba"],
-    deletePath: keys => `/reservation-people/${encodeURIComponent(keys[0])}/${encodeURIComponent(keys[1])}`,
+    deletePath: keys => `/db/reservation-people/${encodeURIComponent(keys[0])}/${encodeURIComponent(keys[1])}`,
     fields: [
       {name:"Rezerwacja",label:"Rezerwacja",type:"relation",resource:"reservations"},
       {name:"Osoba",label:"Osoba",type:"relation",resource:"persons"}

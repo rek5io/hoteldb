@@ -9,7 +9,6 @@ use axum::{
 };
 
 use crate::AppState;
-use crate::admin_layer;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use sqlx::PgPool;
@@ -30,7 +29,10 @@ pub fn router(state: AppState) -> Router<AppState> {
         .nest("/employees", employees::router())
         .nest("/reservations", reservations::router())
         .nest("/reservation-people", reservation_people::router())
-        .layer(middleware::from_fn_with_state(state.clone(), admin_layer))
+        .layer(middleware::from_fn_with_state(
+            state.clone(),
+            crate::auth::admin_layer,
+        ))
 }
 
 pub mod adresses {

@@ -1,8 +1,16 @@
+use axum::{
+    extract::{Request, State},
+    http::StatusCode,
+    middleware::Next,
+    response::{IntoResponse, Response},
+};
 use std::{
     collections::HashMap,
     time::{Duration, Instant},
 };
 use tokio::sync::RwLock;
+
+use crate::AppState;
 
 pub struct Auth {
     tokens: RwLock<HashMap<Token, (AccountId, Instant)>>,
@@ -48,6 +56,12 @@ impl Auth {
     }
 
     pub async fn drop_token(&self, token: Token) {
+        log::debug!(
+            "drop token: {}, total: {}",
+            token.0,
+            self.tokens.read().await.len()
+        );
+
         let _ = self.tokens.write().await.remove(&token);
     }
 
@@ -117,4 +131,61 @@ pub async fn check_permissions(
         && permissions.Pracownik >= required.employee
         && permissions.ObslugaTechniczna >= required.tech_support
         && permissions.Administacja >= required.admin
+}
+
+pub async fn permission_layer_wrapper(
+    state: AppState,
+    request: Request,
+    next: Next,
+    required: Permissions,
+) -> Response {
+    let Some(value) = request.headers().get(axum::http::header::AUTHORIZATION) else {
+        return StatusCode::UNAUTHORIZED.into_response();
+    };
+
+    let Ok(value) = value.to_str() else {
+        return StatusCode::UNAUTHORIZED.into_response();
+    };
+
+    let Some(value) = value.strip_prefix("Bearer ").filter(|v| !v.is_empty()) else {
+        return StatusCode::UNAUTHORIZED.into_response();
+    };
+
+    let token = Token(value.to_string());
+
+    if !check_permissions(&state, token, required).await {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+
+    next.run(request).await
+}
+
+pub async fn admin_layer(State(state): State<AppState>, request: Request, next: Next) -> Response {
+    let required = Permissions {
+        client: 0,
+        employee: 1,
+        tech_support: 0,
+        admin: 1,
+    };
+
+    permission_layer_wrapper(state, request, next, required).await
+}
+
+pub async fn client_layer(State(state): State<AppState>, request: Request, next: Next) -> Response {
+    let required = Permissions {
+        client: 1,
+        employee: 0,
+        tech_support: 0,
+        admin: 0,
+    };
+
+    permission_layer_wrapper(state, request, next, required).await
+}
+
+pub fn auth_layer_builder(
+    required: Permissions,
+) -> impl AsyncFn(State<AppState>, Request, Next) -> Response {
+    async move |state: State<AppState>, request: Request, next: Next| -> Response {
+        permission_layer_wrapper(state.0, request, next, required).await
+    }
 }
