@@ -98,7 +98,8 @@ fn main() {
                         .route("/dump", get(dump))
                         .layer(middleware::from_fn_with_state(state.clone(), admin_layer)),
                 )
-                .route("/auth", post(auth))
+                .route("/login", post(log_in))
+                .route("/logout", post(log_out))
                 .merge(api::router(state.clone()));
 
             let router = Router::new()

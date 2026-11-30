@@ -45,13 +45,13 @@ pub struct AuthPayload {
     pub password: String,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct AuthToken {
     token: String,
 }
 
-pub async fn auth(State(state): State<AppState>, Json(payload): Json<AuthPayload>) -> Response {
-    let account = sqlx::query_as::<_, api::accounts::Konto>(
+pub async fn log_in(State(state): State<AppState>, Json(payload): Json<AuthPayload>) -> Response {
+    let account = sqlx::query_as::<_, api::db::accounts::Konto>(
         r#"
         SELECT "id", "Osoba", "Login", "PassHash", "Email", "Permisje"
         FROM "Konto"
@@ -74,6 +74,11 @@ pub async fn auth(State(state): State<AppState>, Json(payload): Json<AuthPayload
 
     let token = state.auth.add_user(auth::AccountId(account.id)).await;
     (StatusCode::OK, Json(AuthToken { token: token.0 })).into_response()
+}
+
+pub async fn log_out(State(state): State<AppState>, Json(payload): Json<AuthToken>) -> Response {
+    state.auth.drop_token(auth::Token(payload.token)).await;
+    StatusCode::OK.into_response()
 }
 
 pub async fn permission_layer_wrapper(

@@ -178,7 +178,8 @@ small.hint{color:var(--muted);display:block;margin-top:12px;line-height:1.5}
 
 const CONFIG = {
   API_BASE: "/api/v1",
-  AUTH_PATH: "/auth",
+  AUTH_PATH: "/login",
+  LOGOUT_PATH: "/logout",
   TOKEN_HEADER: "Authorization",
   TOKEN_PREFIX: "Bearer "
 };
@@ -441,7 +442,13 @@ async function login(event) {
   }
 }
 
-function logout() {
+async function logout() {
+  await request(CONFIG.LOGOUT_PATH, {
+    method: "POST",
+      body: JSON.stringify({
+      token: sessionStorage.getItem("hotel_api_token")
+    })
+  });
   state.token = null;
   state.cache.clear();
   state.rows = [];

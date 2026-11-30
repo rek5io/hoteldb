@@ -103,11 +103,12 @@ pub async fn check_permissions(
         return false;
     };
 
-    let Ok(account) = super::api::accounts::load_one(&state.pool, account_id.0).await else {
+    let Ok(account) = super::api::db::accounts::load_one(&state.pool, account_id.0).await else {
         return false;
     };
 
-    let Ok(permissions) = super::api::permissions::load_one(&state.pool, account.Permisje).await
+    let Ok(permissions) =
+        super::api::db::permissions::load_one(&state.pool, account.Permisje).await
     else {
         return false;
     };
