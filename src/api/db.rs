@@ -1384,10 +1384,13 @@ pub mod employees {
         .await
     }
 
-    pub async fn create_table(
-        pool: &PgPool,
+    pub async fn create_table<'e, E>(
+        executor: E,
         table: CreatePracownik,
-    ) -> Result<Pracownik, sqlx::Error> {
+    ) -> Result<Pracownik, sqlx::Error>
+    where
+        E: sqlx::Executor<'e, Database = sqlx::Postgres>,
+    {
         sqlx::query_as::<_, Pracownik>(
             r#"
             INSERT INTO "Pracownik" ("Osoba", "Stanowisko", "StawkaGodzinowa", "StawkaNadgodziny", "Premia")
@@ -1400,7 +1403,7 @@ pub mod employees {
         .bind(table.StawkaGodzinowa)
         .bind(table.StawkaNadgodziny)
         .bind(table.Premia)
-        .fetch_one(pool)
+        .fetch_one(executor)
         .await
     }
 
