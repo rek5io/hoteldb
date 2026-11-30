@@ -60,6 +60,40 @@ pub mod adresses {
             .route("/{id}", get(get_one).delete(delete))
     }
 
+    pub async fn find_or_create<'e, E>(
+        executor: E,
+        address: CreateAdress,
+    ) -> Result<Adress, sqlx::Error>
+    where
+        E: sqlx::Executor<'e, Database = sqlx::Postgres>,
+    {
+        sqlx::query_as::<_, Adress>(
+            r#"
+            WITH found AS (
+                SELECT id, "Miejscowsc", "Ulica", "KodPocztowy" FROM "AdresySlownik"
+                WHERE "Miejscowsc" = $1 AND "Ulica" = $2 AND "KodPocztowy" = $3
+                ORDER BY id
+                LIMIT 1
+            ),
+            inserted AS (
+                INSERT INTO "AdresySlownik" ("Miejscowsc", "Ulica", "KodPocztowy")
+                SELECT $1, $2, $3
+                WHERE NOT EXISTS (SELECT 1 FROM found)
+                RETURNING id, "Miejscowsc", "Ulica", "KodPocztowy"
+            )
+            SELECT * FROM found
+            UNION ALL
+            SELECT * FROM inserted
+            LIMIT 1
+            "#,
+        )
+        .bind(address.Miejscowsc)
+        .bind(address.Ulica)
+        .bind(address.KodPocztowy)
+        .fetch_one(executor)
+        .await
+    }
+
     pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Adress, sqlx::Error> {
         println!("Deleting id: {id}");
         sqlx::query_as::<_, Adress>(r#"DELETE FROM "AdresySlownik" WHERE id = $1 RETURNING *"#)
@@ -120,7 +154,13 @@ pub mod adresses {
         Ok(Json(data))
     }
 
-    pub async fn create_table(pool: &PgPool, table: CreateAdress) -> Result<Adress, sqlx::Error> {
+    pub async fn create_table<'e, E>(
+        executor: E,
+        table: CreateAdress,
+    ) -> Result<Adress, sqlx::Error>
+    where
+        E: sqlx::Executor<'e, Database = sqlx::Postgres>,
+    {
         sqlx::query_as::<_, Adress>(
             r#"
             INSERT INTO "AdresySlownik" ("Miejscowsc", "Ulica", "KodPocztowy")
@@ -131,7 +171,7 @@ pub mod adresses {
         .bind(table.Miejscowsc)
         .bind(table.Ulica)
         .bind(table.KodPocztowy)
-        .fetch_one(pool)
+        .fetch_one(executor)
         .await
     }
 

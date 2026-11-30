@@ -1,4 +1,5 @@
 use crate::AppState;
+use crate::api::db;
 use crate::auth;
 use axum::middleware;
 use axum::routing::get;
@@ -49,7 +50,7 @@ pub async fn dump(State(state): State<AppState>, _request: Request) -> Response 
 }
 
 pub async fn log_in(State(state): State<AppState>, Json(payload): Json<AuthPayload>) -> Response {
-    let account = sqlx::query_as::<_, super::db::accounts::Konto>(
+    let account = sqlx::query_as::<_, db::accounts::Konto>(
         r#"
         SELECT "id", "Osoba", "Login", "PassHash", "Email", "Permisje"
         FROM "Konto"
@@ -86,7 +87,9 @@ pub struct RegisterAccountClient {
     pub Nazwisko: String,
     pub PESEL: String,
     pub DataUrodzenia: chrono::NaiveDate,
-    pub Adres: i32,
+    pub Miejscowsc: String,
+    pub Ulica: String,
+    pub KodPocztowy: String,
     pub Login: String,
     pub Password: String,
     pub Email: String,
@@ -108,27 +111,42 @@ pub async fn register_account_client(
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
 
-    let permissions = match super::db::permissions::find_one(
+    let permissions =
+        match db::permissions::find_one(&mut *tx, &auth::Permissions::CLIENT.into_db_permission())
+            .await
+        {
+            Ok(Some(p)) => p,
+            _ => {
+                let _ = tx.rollback().await;
+                return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+            }
+        };
+
+    let adres = match db::adresses::find_or_create(
         &mut *tx,
-        &auth::Permissions::CLIENT.into_db_permission(),
+        db::adresses::CreateAdress {
+            Miejscowsc: payload.Miejscowsc,
+            Ulica: payload.Ulica,
+            KodPocztowy: payload.KodPocztowy,
+        },
     )
     .await
     {
-        Ok(Some(p)) => p,
-        _ => {
+        Ok(a) => a,
+        Err(_) => {
             let _ = tx.rollback().await;
             return StatusCode::INTERNAL_SERVER_ERROR.into_response();
         }
     };
 
-    let osoba = match super::db::persons::create_table(
+    let osoba = match db::persons::create_table(
         &mut *tx,
-        super::db::persons::CreateOsoba {
+        db::persons::CreateOsoba {
             Imie: payload.Imie,
             Nazwisko: payload.Nazwisko,
             PESEL: payload.PESEL,
             DataUrodzenia: payload.DataUrodzenia,
-            Adres: payload.Adres,
+            Adres: adres.id,
         },
     )
     .await
@@ -140,22 +158,20 @@ pub async fn register_account_client(
         }
     };
 
-    let klient = match super::db::clients::create_table(
-        &mut *tx,
-        super::db::clients::CreateKlient { Osoba: osoba.id },
-    )
-    .await
-    {
-        Ok(klient) => klient,
-        Err(_) => {
-            let _ = tx.rollback().await;
-            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
-        }
-    };
+    let klient =
+        match db::clients::create_table(&mut *tx, db::clients::CreateKlient { Osoba: osoba.id })
+            .await
+        {
+            Ok(klient) => klient,
+            Err(_) => {
+                let _ = tx.rollback().await;
+                return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+            }
+        };
 
-    let konto = match super::db::accounts::create_table(
+    let konto = match db::accounts::create_table(
         &mut *tx,
-        super::db::accounts::CreateKonto {
+        db::accounts::CreateKonto {
             Osoba: klient.Osoba,
             Login: payload.Login,
             PassHash: payload.Password,
@@ -193,7 +209,9 @@ pub struct RegisterAccountEmployee {
     pub Nazwisko: String,
     pub PESEL: String,
     pub DataUrodzenia: chrono::NaiveDate,
-    pub Adres: i32,
+    pub Miejscowsc: String,
+    pub Ulica: String,
+    pub KodPocztowy: String,
     pub Login: String,
     pub Password: String,
     pub Email: String,
@@ -219,7 +237,7 @@ pub async fn register_account_employee(
         Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
 
-    let permissions = match super::db::permissions::find_one(
+    let permissions = match db::permissions::find_one(
         &mut *tx,
         &auth::Permissions::EMPLOYEE.into_db_permission(),
     )
@@ -232,14 +250,31 @@ pub async fn register_account_employee(
         }
     };
 
-    let osoba = match super::db::persons::create_table(
+    let adres = match db::adresses::find_or_create(
         &mut *tx,
-        super::db::persons::CreateOsoba {
+        db::adresses::CreateAdress {
+            Miejscowsc: payload.Miejscowsc,
+            Ulica: payload.Ulica,
+            KodPocztowy: payload.KodPocztowy,
+        },
+    )
+    .await
+    {
+        Ok(a) => a,
+        Err(_) => {
+            let _ = tx.rollback().await;
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        }
+    };
+
+    let osoba = match db::persons::create_table(
+        &mut *tx,
+        db::persons::CreateOsoba {
             Imie: payload.Imie,
             Nazwisko: payload.Nazwisko,
             PESEL: payload.PESEL,
             DataUrodzenia: payload.DataUrodzenia,
-            Adres: payload.Adres,
+            Adres: adres.id,
         },
     )
     .await
@@ -251,9 +286,9 @@ pub async fn register_account_employee(
         }
     };
 
-    let pracownik = match super::db::employees::create_table(
+    let pracownik = match db::employees::create_table(
         &mut *tx,
-        super::db::employees::CreatePracownik {
+        db::employees::CreatePracownik {
             Osoba: osoba.id,
             Stanowisko: payload.Stanowisko,
             StawkaGodzinowa: payload.StawkaGodzinowa,
@@ -270,9 +305,9 @@ pub async fn register_account_employee(
         }
     };
 
-    let konto = match super::db::accounts::create_table(
+    let konto = match db::accounts::create_table(
         &mut *tx,
-        super::db::accounts::CreateKonto {
+        db::accounts::CreateKonto {
             Osoba: pracownik.Osoba,
             Login: payload.Login,
             PassHash: payload.Password,
