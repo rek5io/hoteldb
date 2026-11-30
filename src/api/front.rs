@@ -263,7 +263,7 @@ pub async fn register_account_employee(
     )
     .await
     {
-        Ok(klient) => klient,
+        Ok(p) => p,
         Err(_) => {
             let _ = tx.rollback().await;
             return StatusCode::INTERNAL_SERVER_ERROR.into_response();

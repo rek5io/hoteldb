@@ -20,5 +20,9 @@ pub async fn unknown() -> Response {
 }
 
 pub async fn home_page() -> Response {
-    Html(include_str!("index.html")).into_response()
+    Html(include_str!("html/index.html")).into_response()
+}
+
+pub async fn register_client() -> Response {
+    Html(include_str!("html/register_client.html")).into_response()
 }

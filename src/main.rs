@@ -96,6 +96,7 @@ fn main() {
             let router = Router::new()
                 .nest("/api", Router::new().nest("/v1", api_v1))
                 .route("/", get(home_page))
+                .route("/register_client", get(register_client))
                 .fallback(any(unknown))
                 .with_state(state);
 

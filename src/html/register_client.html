@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejestracja klienta — Hotel</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#10141d; --panel:#191f2b; --panel2:#222c3c;
+  --border:#303b4d; --text:#edf2fa; --muted:#9aa8bb;
+  --accent:#79a6ff; --danger:#ed6b75; --success:#54c69a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; display:grid; place-items:center;
+  padding:20px; background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,sans-serif
+}
+input,button{font:inherit}
+.card{
+  width:min(620px,100%); padding:28px;
+  border:1px solid var(--border); border-radius:16px;
+  background:var(--panel)
+}
+h1{margin:0 0 8px}
+.intro{margin:0 0 24px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:grid;gap:6px;color:var(--muted);font-size:13px}
+input{
+  width:100%;padding:10px 12px;border:1px solid var(--border);
+  border-radius:8px;background:var(--bg);color:var(--text)
+}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.actions{display:flex;justify-content:flex-end;margin-top:20px}
+button{
+  border:0;border-radius:8px;padding:11px 18px;
+  background:var(--accent);color:#08101e;font-weight:650;cursor:pointer
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.message{
+  margin-top:16px;padding:12px 14px;border-radius:8px;
+  background:var(--panel2);white-space:pre-wrap
+}
+.message.error{color:var(--danger)}
+.message.success{color:var(--success)}
+.hidden{display:none!important}
+small{display:block;margin-top:14px;color:var(--muted);line-height:1.5}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr}.card{padding:20px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>Utwórz konto klienta</h1>
+  <p class="intro">Wypełnij formularz, aby zarejestrować konto w hotelu.</p>
+
+  <form id="registerForm">
+    <div class="form-grid">
+      <label>Imię
+        <input name="Imie" autocomplete="given-name" required>
+      </label>
+      <label>Nazwisko
+        <input name="Nazwisko" autocomplete="family-name" required>
+      </label>
+      <label>PESEL
+        <input name="PESEL" inputmode="numeric" pattern="[0-9]{11}" minlength="11" maxlength="11" required
+               title="PESEL musi składać się z 11 cyfr">
+      </label>
+      <label>Data urodzenia
+        <input name="DataUrodzenia" type="date" required>
+      </label>
+      <label>Identyfikator adresu
+        <input name="Adres" type="number" min="1" step="1" required>
+      </label>
+      <label>E-mail
+        <input name="Email" type="email" autocomplete="email" required>
+      </label>
+      <label>Login
+        <input name="Login" autocomplete="username" required>
+      </label>
+      <label>Hasło
+        <input name="Password" type="password" autocomplete="new-password" required>
+      </label>
+    </div>
+    <div class="actions">
+      <button id="submitButton" type="submit">Zarejestruj konto</button>
+    </div>
+  </form>
+
+  <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+  <small>Adres należy podać jako istniejący identyfikator z tabeli adresów.</small>
+</main>
+
+<script>
+"use strict";
+
+const REGISTER_URL = "http://localhost:3001/api/v1/front/register_client_account";
+
+const form = document.querySelector("#registerForm");
+const message = document.querySelector("#message");
+const submitButton = document.querySelector("#submitButton");
+
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = "message " + type;
+  message.classList.remove("hidden");
+}
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  message.classList.add("hidden");
+  submitButton.disabled = true;
+  submitButton.textContent = "Rejestrowanie...";
+
+  const data = new FormData(form);
+  const payload = {
+    Imie: data.get("Imie").trim(),
+    Nazwisko: data.get("Nazwisko").trim(),
+    PESEL: data.get("PESEL").trim(),
+    DataUrodzenia: data.get("DataUrodzenia"),
+    Adres: Number(data.get("Adres")),
+    Login: data.get("Login").trim(),
+    Password: data.get("Password"),
+    Email: data.get("Email").trim()
+  };
+
+  try {
+    const response = await fetch(REGISTER_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+
+    const responseText = await response.text();
+    let result = null;
+    if (responseText) {
+      try { result = JSON.parse(responseText); }
+      catch { result = responseText; }
+    }
+
+    if (!response.ok) {
+      let detail = typeof result === "string" ? result : JSON.stringify(result);
+      if (response.status === 409) {
+        throw new Error("Login lub adres e-mail jest już zajęty. Wybierz inne dane.");
+      }
+      throw new Error(`Błąd HTTP ${response.status}: ${detail || response.statusText}`);
+    }
+
+    showMessage(
+      `Konto zostało utworzone!\nLogin: ${result?.Login ?? payload.Login}\nE-mail: ${result?.Email ?? payload.Email}`,
+      "success"
+    );
+    form.reset();
+  } catch (error) {
+    showMessage("Nie udało się zarejestrować konta: " + error.message, "error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Zarejestruj konto";
+  }
+});
+</script>
+</body>
+</html>
