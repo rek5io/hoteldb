@@ -23,6 +23,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         )
         .route("/login", post(log_in))
         .route("/logout", post(log_out))
+        .route("/register_client_account", post(register_account_client))
 }
 
 #[derive(Debug, Deserialize)]
@@ -72,4 +73,111 @@ pub async fn log_in(State(state): State<AppState>, Json(payload): Json<AuthPaylo
 pub async fn log_out(State(state): State<AppState>, Json(payload): Json<AuthToken>) -> Response {
     state.auth.drop_token(auth::Token(payload.token)).await;
     StatusCode::OK.into_response()
+}
+
+#[allow(non_snake_case)]
+#[derive(Debug, Deserialize)]
+pub struct RegisterAccountClient {
+    pub Imie: String,
+    pub Nazwisko: String,
+    pub PESEL: String,
+    pub DataUrodzenia: chrono::NaiveDate,
+    pub Adres: i32,
+    pub Login: String,
+    pub Password: String,
+    pub Email: String,
+}
+
+#[allow(non_snake_case)]
+#[derive(Debug, Serialize)]
+pub struct RegisterAccountClientResponse {
+    pub Login: String,
+    pub Email: String,
+}
+
+pub async fn register_account_client(
+    State(state): State<AppState>,
+    Json(payload): Json<RegisterAccountClient>,
+) -> Response {
+    let mut tx = match state.pool.begin().await {
+        Ok(tx) => tx,
+        Err(_) => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+    };
+
+    let permissions = match super::db::permissions::find_one(
+        &mut *tx,
+        &auth::Permissions::CLIENT.into_db_permission(),
+    )
+    .await
+    {
+        Ok(Some(p)) => p,
+        _ => {
+            let _ = tx.rollback().await;
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        }
+    };
+
+    let osoba = match super::db::persons::create_table(
+        &mut *tx,
+        super::db::persons::CreateOsoba {
+            Imie: payload.Imie,
+            Nazwisko: payload.Nazwisko,
+            PESEL: payload.PESEL,
+            DataUrodzenia: payload.DataUrodzenia,
+            Adres: payload.Adres,
+        },
+    )
+    .await
+    {
+        Ok(osoba) => osoba,
+        Err(_) => {
+            let _ = tx.rollback().await;
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        }
+    };
+
+    let klient = match super::db::clients::create_table(
+        &mut *tx,
+        super::db::clients::CreateKlient { Osoba: osoba.id },
+    )
+    .await
+    {
+        Ok(klient) => klient,
+        Err(_) => {
+            let _ = tx.rollback().await;
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        }
+    };
+
+    let konto = match super::db::accounts::create_table(
+        &mut *tx,
+        super::db::accounts::CreateKonto {
+            Osoba: klient.Osoba,
+            Login: payload.Login,
+            PassHash: payload.Password,
+            Email: payload.Email,
+            Permisje: permissions,
+        },
+    )
+    .await
+    {
+        Ok(konto) => konto,
+        Err(_) => {
+            let _ = tx.rollback().await;
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        }
+    };
+
+    if tx.commit().await.is_err() {
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    }
+
+    (
+        StatusCode::CREATED,
+        Json(RegisterAccountClientResponse {
+            Login: konto.Login,
+            Email: konto.Email,
+        }),
+    )
+        .into_response()
 }

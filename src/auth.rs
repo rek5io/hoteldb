@@ -11,6 +11,7 @@ use std::{
 use tokio::sync::RwLock;
 
 use crate::AppState;
+use crate::api::db::permissions::CreatePermisje;
 
 pub struct Auth {
     tokens: RwLock<HashMap<Token, (AccountId, Instant)>>,
@@ -37,6 +38,22 @@ impl Permissions {
         tech_support: 0,
         admin: 1,
     };
+
+    pub const CLIENT: Permissions = Permissions {
+        client: 0,
+        employee: 1,
+        tech_support: 0,
+        admin: 1,
+    };
+
+    pub fn into_db_permission(self) -> CreatePermisje {
+        CreatePermisje {
+            Klient: self.client,
+            Pracownik: self.employee,
+            ObslugaTechniczna: self.tech_support,
+            Administacja: self.admin,
+        }
+    }
 }
 
 impl Auth {

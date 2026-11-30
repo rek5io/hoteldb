@@ -840,6 +840,31 @@ pub mod permissions {
             .route("/{id}", get(get_one).delete(delete))
     }
 
+    pub async fn find_one<'e, E>(
+        executor: E,
+        permissions: &CreatePermisje,
+    ) -> Result<Option<i32>, sqlx::Error>
+    where
+        E: sqlx::Executor<'e, Database = sqlx::Postgres>,
+    {
+        sqlx::query_scalar::<_, i32>(
+            r#"
+            SELECT "id" FROM "Permisje" WHERE
+                "Klient" = $1
+                AND "Pracownik" = $2
+                AND "ObslugaTechniczna" = $3
+                AND "Administacja" = $4
+            LIMIT 1
+            "#,
+        )
+        .bind(permissions.Klient)
+        .bind(permissions.Pracownik)
+        .bind(permissions.ObslugaTechniczna)
+        .bind(permissions.Administacja)
+        .fetch_optional(executor)
+        .await
+    }
+
     pub async fn delete_table(pool: &PgPool, id: i32) -> Result<Permisje, sqlx::Error> {
         sqlx::query_as(r#"DELETE FROM "Permisje" WHERE id = $1 RETURNING *"#)
             .bind(id)
@@ -999,7 +1024,10 @@ pub mod accounts {
         .await
     }
 
-    pub async fn create_table(pool: &PgPool, table: CreateKonto) -> Result<Konto, sqlx::Error> {
+    pub async fn create_table<'e, E>(executor: E, table: CreateKonto) -> Result<Konto, sqlx::Error>
+    where
+        E: sqlx::Executor<'e, Database = sqlx::Postgres>,
+    {
         sqlx::query_as::<_, Konto>(
             r#"
             INSERT INTO "Konto" ("Osoba", "Login", "PassHash", "Email", "Permisje")
@@ -1012,7 +1040,7 @@ pub mod accounts {
         .bind(table.PassHash)
         .bind(table.Email)
         .bind(table.Permisje)
-        .fetch_one(pool)
+        .fetch_one(executor)
         .await
     }
 
@@ -1120,7 +1148,10 @@ pub mod persons {
         .await
     }
 
-    pub async fn create_table(pool: &PgPool, table: CreateOsoba) -> Result<Osoba, sqlx::Error> {
+    pub async fn create_table<'e, E>(executor: E, table: CreateOsoba) -> Result<Osoba, sqlx::Error>
+    where
+        E: sqlx::Executor<'e, Database = sqlx::Postgres>,
+    {
         sqlx::query_as::<_, Osoba>(
             r#"
             INSERT INTO "Osoba" ("Imie", "Nazwisko", "PESEL", "DataUrodzenia", "Adres")
@@ -1133,7 +1164,7 @@ pub mod persons {
         .bind(table.PESEL)
         .bind(table.DataUrodzenia)
         .bind(table.Adres)
-        .fetch_one(pool)
+        .fetch_one(executor)
         .await
     }
 
@@ -1229,7 +1260,13 @@ pub mod clients {
         .await
     }
 
-    pub async fn create_table(pool: &PgPool, table: CreateKlient) -> Result<Klient, sqlx::Error> {
+    pub async fn create_table<'e, E>(
+        executor: E,
+        table: CreateKlient,
+    ) -> Result<Klient, sqlx::Error>
+    where
+        E: sqlx::Executor<'e, Database = sqlx::Postgres>,
+    {
         sqlx::query_as::<_, Klient>(
             r#"
             INSERT INTO "Klient" ("Osoba") VALUES ($1)
@@ -1237,7 +1274,7 @@ pub mod clients {
             "#,
         )
         .bind(table.Osoba)
-        .fetch_one(pool)
+        .fetch_one(executor)
         .await
     }
 
